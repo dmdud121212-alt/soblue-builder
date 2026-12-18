@@ -169,3 +169,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .fx-card b { color: var(--blue); margin-left: 4px; }
 .fx-card.dark b { color: #9DB5FF; }
 .fx-card:hover { box-shadow: 4px 4px 0 var(--blue); }
+
+/* 영상 구간 */
+.clip-box { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 2px solid var(--ink); background: var(--blue-tint, #EEF2FF); }
+.hint.warn { color: #b3261e; font-weight: 700; }

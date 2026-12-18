@@ -5,19 +5,77 @@ import { makePhoto } from '../../canvas/factory';
 import { Range, Swatches, pickFile, toast } from '../common';
 import { Seg, useEd, useUp } from './shared';
 import { useUi } from '../uiState';
+import { importVideo, importGif, isVideoFile, isGifFile, clipOf } from '../../media/clips';
+import { MAX_CLIP_SEC, fmtTime } from '../../media/limits';
+import { useRevision } from '../../core/revision';
 
 const FILTERS: [PhotoFilter, string][] = [['gray', '흑백'], ['duotone', '블루 듀오톤'], ['none', '원본']];
 
+const ACCEPT = 'image/*,video/*,.gif,.mp4,.mov,.m4v,.webm';
+
+/** 사진 · 영상 · 움직이는 GIF 고르기 */
 async function choosePhoto(): Promise<string | null> {
-  const [f] = await pickFile('image/*');
+  const [f] = await pickFile(ACCEPT);
   if (!f) return null;
   try {
+    if (isVideoFile(f)) {
+      useUi.setState({ busy: '영상 불러오는 중…' });
+      const r = await importVideo(f);
+      const d = r.asset.duration ?? 0;
+      toast(r.trimmed ? `영상이 ${fmtTime(d)} 라서 3분만 써요. [미디어] 탭에서 쓸 구간을 고를 수 있어요` : `영상 ${fmtTime(d)} 추가`);
+      return r.asset.key;
+    }
+    if (isGifFile(f)) {
+      useUi.setState({ busy: 'GIF 불러오는 중…' });
+      const r = await importGif(f);
+      if (r.trimmed) toast('GIF 가 3분보다 길어서 앞 3분만 써요');
+      return r.asset.key;
+    }
     const a = await importPhoto(f);
     return a.key;
-  } catch {
-    toast('이 사진은 열 수 없어요 (HEIC 는 JPG 로 바꿔서 올려 주세요)');
+  } catch (e) {
+    toast(isVideoFile(f) ? (e as Error).message || '이 영상은 열 수 없어요 (MP4·MOV 로 올려 주세요)' : '이 파일은 열 수 없어요 (HEIC 사진은 JPG 로 바꿔서 올려 주세요)');
     return null;
+  } finally {
+    useUi.setState({ busy: null });
   }
+}
+
+/** 영상: 쓸 구간(최대 3분) · 소리 */
+function ClipProps({ el }: { el: PhotoEl }) {
+  const up = useUp(el);
+  useRevision((s) => s.rev);
+  const c = clipOf(el);
+  if (!c) return null;
+  if (c.kind === 'gif') {
+    return <span className="hint">움직이는 GIF · {c.duration.toFixed(1)}초 반복. 이 장은 MP4 영상으로 저장돼요.</span>;
+  }
+  const maxStart = Math.max(0, c.duration - Math.min(MAX_CLIP_SEC, c.duration));
+  return (
+    <div className="clip-box">
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <b>영상 구간</b>
+        <span className="hint">
+          {fmtTime(c.start)} ~ {fmtTime(c.start + c.len)} ({fmtTime(c.len)}) / 전체 {fmtTime(c.duration)}
+        </span>
+      </div>
+      {c.duration > MAX_CLIP_SEC ? (
+        <>
+          <span className="hint warn">게시물 영상은 최대 3분이에요. 3분이 넘는 부분은 잘려요. 시작 위치를 골라 주세요.</span>
+          <Range label="시작" value={c.start} min={0} max={maxStart} step={0.5} onChange={(v) => up({ trimStart: v }, 'trim')} fmt={fmtTime} />
+        </>
+      ) : (
+        <>
+          <Range label="시작" value={c.start} min={0} max={Math.max(0, c.duration - 1)} step={0.5} onChange={(v) => up({ trimStart: v }, 'trim')} fmt={fmtTime} />
+          <span className="hint">시작을 옮기면 그 지점부터 끝까지 써요 (최대 3분).</span>
+        </>
+      )}
+      <label className="check">
+        <input type="checkbox" checked={!el.muted} onChange={(e) => up({ muted: !e.target.checked })} /> 원본 소리 넣기
+      </label>
+      <span className="hint">이 장은 MP4 영상으로 저장돼요. 만드는 동안 영상 길이만큼 걸리니 화면을 켜 두세요.</span>
+    </div>
+  );
 }
 
 function PhotoProps({ el }: { el: PhotoEl }) {
@@ -30,17 +88,19 @@ function PhotoProps({ el }: { el: PhotoEl }) {
           className="btn primary"
           onClick={async () => {
             const k = await choosePhoto();
-            if (k) up({ src: k, ox: 0, oy: 0, zoom: 1 });
+            if (k) up({ src: k, ox: 0, oy: 0, zoom: 1, trimStart: 0 });
           }}
         >
-          {el.src ? '사진 바꾸기' : '사진 넣기'}
+          {el.src ? '사진·영상 바꾸기' : '사진·영상 넣기'}
         </button>
         {el.src && (
-          <button className="btn sm" onClick={() => up({ src: undefined })}>
-            사진 빼기
+          <button className="btn sm" onClick={() => up({ src: undefined, trimStart: 0 })}>
+            빼기
           </button>
         )}
       </div>
+      <span className="hint">사진 · 영상(MP4·MOV) · 움직이는 GIF 를 넣을 수 있어요. 영상은 최대 3분.</span>
+      <ClipProps el={el} />
       <div className="field">
         <span className="lbl">필터 (브랜드 톤)</span>
         <Seg value={el.filter} options={FILTERS} onChange={(v) => up({ filter: v })} />
@@ -69,7 +129,7 @@ export default function MediaPanel() {
   return (
     <>
       <div className="section-title">
-        사진 슬롯 <small>탭해서 선택</small>
+        사진·영상 칸 <small>탭해서 선택</small>
       </div>
       {photos.length ? (
         <div className="row wrap">
@@ -91,14 +151,14 @@ export default function MediaPanel() {
             if (!k) return;
             if (empty) {
               st.select(empty.id);
-              st.update(empty.id, { src: k, ox: 0, oy: 0, zoom: 1 } as Partial<PhotoEl>);
+              st.update(empty.id, { src: k, ox: 0, oy: 0, zoom: 1, trimStart: 0 } as Partial<PhotoEl>);
             } else {
               const el = makePhoto({ src: k, x: 240, y: 300, w: 600, h: 600, border: { color: '#111111', width: 3 } });
               st.add(el);
             }
           }}
         >
-          + 사진 올리기
+          + 사진·영상·GIF 올리기
         </button>
         <button className="btn sm" onClick={() => st.add(makePhoto({ x: 240, y: 300, w: 600, h: 600, placeholder: '사진', border: { color: '#111111', width: 3 } }))}>
           + 빈 사진 슬롯

@@ -16,6 +16,10 @@ export interface Asset {
   h: number;
   builtin: boolean;
   favorite?: boolean;
+  /** 사진(기본) / 영상 / 움직이는 GIF */
+  kind?: 'image' | 'video' | 'gif';
+  /** 영상·GIF 길이(초) */
+  duration?: number;
 }
 
 const urls = import.meta.glob('../assets/soblue/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -46,11 +50,21 @@ function builtinUrl(key: string) {
 // ---------- 업로드 (IndexedDB) ----------
 const blobUrls = new Map<string, string>();
 
-export async function saveUpload(blob: Blob, category: AssetCategory, name: string): Promise<Asset> {
-  const bmp = await blobToImage(blob);
+export async function saveUpload(
+  blob: Blob,
+  category: AssetCategory,
+  name: string,
+  meta?: { w: number; h: number; kind: 'video' | 'gif'; duration: number },
+): Promise<Asset> {
+  let size: { w: number; h: number };
+  if (meta) size = meta;
+  else {
+    const img = await blobToImage(blob);
+    size = { w: img.naturalWidth, h: img.naturalHeight };
+  }
   const id = uid('up');
   const key = `up:${id}`;
-  const asset: Asset = { key, name, category, tags: [], w: bmp.naturalWidth, h: bmp.naturalHeight, builtin: false };
+  const asset: Asset = { key, name, category, tags: [], w: size.w, h: size.h, builtin: false, ...(meta ? { kind: meta.kind, duration: meta.duration } : {}) };
   await set(`blob:${key}`, blob);
   await set(`asset:${key}`, asset);
   assetIndex.set(key, asset);
@@ -82,7 +96,7 @@ export async function removeLibraryAsset(key: string) {
   // blob 은 프로젝트에서 아직 쓰고 있을 수 있어 남겨 둠
 }
 
-async function resolveUrl(key: string): Promise<string | undefined> {
+export async function resolveUrl(key: string): Promise<string | undefined> {
   if (key.startsWith('soblue:')) return builtinUrl(key);
   if (key.startsWith('up:')) {
     const cached = blobUrls.get(key);
@@ -100,6 +114,26 @@ async function resolveUrl(key: string): Promise<string | undefined> {
 export function assetUrlSync(key: string): string | undefined {
   if (key.startsWith('soblue:')) return builtinUrl(key);
   return blobUrls.get(key);
+}
+
+/** 업로드 에셋 정보 (새로고침 뒤에도) — 없으면 불러오기 시작 후 undefined */
+const metaLoading = new Set<string>();
+export function getAssetMeta(key: string | undefined): Asset | undefined {
+  if (!key) return undefined;
+  const a = assetIndex.get(key);
+  if (a || !key.startsWith('up:') || metaLoading.has(key)) return a;
+  metaLoading.add(key);
+  void get(`asset:${key}`).then((m) => {
+    if (m) {
+      assetIndex.set(key, m as Asset);
+      bumpRevision();
+    }
+  });
+  return undefined;
+}
+
+export async function getBlob(key: string): Promise<Blob | undefined> {
+  return (await get(`blob:${key}`)) as Blob | undefined;
 }
 
 // ---------- 이미지 캐시 ----------
@@ -182,7 +216,15 @@ export function getFiltered(key: string | undefined, filter: PhotoFilter): Drawa
   const ctx = c.getContext('2d', { willReadFrequently: true })!;
   ctx.drawImage(img, 0, 0);
   const id = ctx.getImageData(0, 0, c.width, c.height);
-  const d = id.data;
+  filterPixels(id.data, filter);
+  ctx.putImageData(id, 0, 0);
+  processed.set(ck, c);
+  return c;
+}
+
+/** 흑백 / 블루 듀오톤 픽셀 처리 (사진·영상 프레임 공용) */
+export function filterPixels(d: Uint8ClampedArray, filter: PhotoFilter) {
+  if (filter === 'none') return;
   const contrast = 1.1;
   // 듀오톤: 어두운 쪽 남색(#0B1640) → 밝은 쪽 하늘(#CFE6FF)
   const lo = [11, 22, 64];
@@ -199,9 +241,6 @@ export function getFiltered(key: string | undefined, filter: PhotoFilter): Drawa
       d[i + 2] = lo[2] + (hi[2] - lo[2]) * t;
     }
   }
-  ctx.putImageData(id, 0, 0);
-  processed.set(ck, c);
-  return c;
 }
 
 /** 스티커 흰 테두리 (알파 팽창) */

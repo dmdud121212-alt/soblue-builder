@@ -13,8 +13,8 @@ import TextPanel from './panels/TextPanel';
 import SobluePanel from './panels/SobluePanel';
 import MyStickerPanel from './panels/MyStickerPanel';
 import SlidesPanel, { AddSlideModal } from './panels/SlidesPanel';
-import { download, projectTitle, shareOrZip, slidePng, zipAll } from '../export/export';
-import { slideFileName } from '../export/png';
+import { download, projectTitle, slideFile, allFiles, notes, zipAll } from '../export/export';
+import type { Project } from '../core/types';
 
 const SHORT: Record<string, string> = { cover: '표지', coverA: '표지A', coverB: '표지B', intro: '소개', scene: '명장면', dialogue: '대사', split: '분할', rating: '평점', outro: '마지막' };
 
@@ -98,37 +98,109 @@ function useExport() {
       useUi.setState({ busy: null });
     }
   };
+  const prog = (m: string) => useUi.setState({ busy: m });
+  const deliver = async (files: File[], started: number) => {
+    const msg = notes.splice(0).join('\n');
+    if (msg) toast(msg);
+    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+    if (!matchMedia('(pointer: coarse)').matches) {
+      // PC: 바로 다운로드
+      await saveFiles(files, project);
+      if (!msg) toast(files.length === 1 ? `${files[0].name} 저장` : `${files.length}개 ZIP 저장`);
+      return;
+    }
+    // 폰: 금방 끝났으면 바로 공유 창, 오래 걸렸으면(영상) 공유 창이 막히므로 버튼을 한 번 더 누르게 함
+    if (Date.now() - started < 4000 && nav.canShare?.({ files })) {
+      try {
+        await nav.share({ files, title: projectTitle(project) });
+        return;
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return;
+      }
+    }
+    useUi.setState({ ready: files });
+  };
   return {
     busy,
     current: () =>
-      run('PNG 만드는 중…', async () => {
-        const b = await slidePng(project, slideIndex, ratio);
-        const name = slideFileName(projectTitle(project), slideIndex);
-        const file = new File([b], name, { type: 'image/png' });
-        const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-        if (matchMedia('(pointer: coarse)').matches && nav.canShare?.({ files: [file] })) {
-          try {
-            await nav.share({ files: [file] });
-            return;
-          } catch (e) {
-            if ((e as Error).name === 'AbortError') return;
-          }
-        }
-        await download(b, name);
-        toast(`${name} 저장`);
+      run('만드는 중…', async () => {
+        const t0 = Date.now();
+        const f = await slideFile(project, slideIndex, ratio, prog);
+        await deliver([f], t0);
       }),
     all: () =>
-      run('전체 PNG 만드는 중…', async () => {
-        const r = await shareOrZip(project, ratio, (n) => useUi.setState({ busy: `PNG 만드는 중… ${n}/${project.slides.length}` }));
-        if (r === 'zip') toast(`${project.slides.length}장 ZIP 저장 (파일명 ${slideFileName(projectTitle(project), 0)} …)`);
+      run('만드는 중…', async () => {
+        const t0 = Date.now();
+        const files = await allFiles(project, ratio, prog);
+        await deliver(files, t0);
       }),
     zip: () =>
       run('ZIP 만드는 중…', async () => {
-        const z = await zipAll(project, ratio, (n) => useUi.setState({ busy: `PNG 만드는 중… ${n}/${project.slides.length}` }));
-        await download(z, `${projectTitle(project).replace(/[\\/:*?"<>|\s]+/g, '_')}.zip`);
-        toast('ZIP 저장 완료');
+        const z = await zipAll(project, ratio, prog);
+        await download(z, zipName(project));
+        const msg = notes.splice(0).join('\n');
+        toast(msg || 'ZIP 저장 완료');
       }),
   };
+}
+
+async function saveFiles(files: File[], p: Project) {
+  if (files.length === 1) return download(files[0], files[0].name);
+  const JSZip = (await import('jszip')).default;
+  const zip = new JSZip();
+  for (const f of files) zip.file(f.name, f);
+  await download(await zip.generateAsync({ type: 'blob' }), zipName(p));
+}
+
+const zipName = (p: Project) => `${projectTitle(p).replace(/[\\/:*?"<>|\s]+/g, '_')}.zip`;
+
+/** 다 만든 파일: 공유(사진 앱·인스타) 또는 다운로드 */
+function Ready() {
+  const files = useUi((s) => s.ready);
+  const project = useProject((s) => s.project);
+  if (!files || !project) return null;
+  const close = () => useUi.setState({ ready: null });
+  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+  const canShare = !!nav.canShare?.({ files }) && matchMedia('(pointer: coarse)').matches;
+  const videos = files.filter((f) => !f.type.startsWith('image/')).length;
+  return (
+    <div className="modal-bg" role="dialog" aria-modal="true" aria-label="저장 준비 완료" onClick={close}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <h3 style={{ margin: '0 0 6px' }}>저장 준비 완료</h3>
+        <p className="hint" style={{ margin: '0 0 12px' }}>
+          {files.length === 1 ? files[0].name : `${files.length}개 파일 (사진 ${files.length - videos} · 영상 ${videos})`}
+        </p>
+        <div className="row wrap" style={{ gap: 8 }}>
+          {canShare && (
+            <button
+              className="btn primary"
+              onClick={async () => {
+                try {
+                  await nav.share({ files, title: projectTitle(project) });
+                  close();
+                } catch (e) {
+                  if ((e as Error).name !== 'AbortError') toast('공유 창을 열 수 없어요. 다운로드로 저장해 주세요');
+                }
+              }}
+            >
+              사진에 저장 · 공유
+            </button>
+          )}
+          <button
+            className={canShare ? 'btn' : 'btn primary'}
+            onClick={async () => {
+              await saveFiles(files, project);
+              toast('저장했어요');
+              close();
+            }}
+          >
+            {files.length === 1 ? '다운로드' : 'ZIP 으로 다운로드'}
+          </button>
+          <button className="btn ghost" onClick={close}>닫기</button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function UndoRedo() {
@@ -212,12 +284,13 @@ function MobileEditor({ onBack }: { onBack: () => void }) {
         <TabBody tab={tab} />
         <div className="m-foot">
           <button className="btn primary big" onClick={ex.all} disabled={!!ex.busy}>
-            {project.slides.length}장 전체 PNG 저장
+            {project.slides.length}장 전체 저장
           </button>
         </div>
       </div>
       {adding && <AddSlideModal onClose={() => setAdding(false)} />}
       <Busy />
+      <Ready />
       <Toast />
     </div>
   );
@@ -279,7 +352,7 @@ function PcEditor({ onBack, onNav }: { onBack: () => void; onNav: (r: string) =>
           </span>
           <div className="row" style={{ gap: 8 }}>
             <UndoRedo />
-            <button className="btn" onClick={ex.current} disabled={!!ex.busy}>PNG 저장</button>
+            <button className="btn" onClick={ex.current} disabled={!!ex.busy}>이 장 저장</button>
             <button className="btn primary" onClick={ex.zip} disabled={!!ex.busy}>전체 ZIP</button>
           </div>
         </div>
@@ -289,6 +362,7 @@ function PcEditor({ onBack, onNav }: { onBack: () => void; onNav: (r: string) =>
       </div>
       {adding && <AddSlideModal onClose={() => setAdding(false)} />}
       <Busy />
+      <Ready />
       <Toast />
     </div>
   );

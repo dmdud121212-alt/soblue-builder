@@ -6,6 +6,7 @@ import { EL_DEFS, drawBgColor, drawOverlays, isBgLayer, photoPanDelta, type Env 
 import { useRevision } from '../core/revision';
 import { T } from '../core/tokens';
 import { getBubble } from '../bubbles';
+import { motionEls, pauseAllExcept } from '../media/clips';
 
 interface Props {
   slide: Slide;
@@ -33,6 +34,29 @@ export default function SlideStage({ slide, env, width, height, scale, selectedI
   useEffect(() => {
     layerRef.current?.batchDraw();
   }, [rev]);
+
+  // 영상·GIF 가 있는 장: 재생하면서 계속 다시 그림 (다른 장의 영상은 멈춤)
+  const motion = motionEls(slide);
+  const motionKey = motion.map((e) => e.src).join('|');
+  useEffect(() => {
+    pauseAllExcept(new Set(motion.map((e) => e.src!)));
+    if (!motion.length) return;
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      if (now - last > 1000 / 30) {
+        last = now;
+        layerRef.current?.batchDraw();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      pauseAllExcept(new Set());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [motionKey]);
 
   useEffect(() => {
     const tr = trRef.current;

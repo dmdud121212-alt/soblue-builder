@@ -28,6 +28,10 @@ export interface PhotoEl extends BaseEl {
   /** 배경 레이어(하프톤·그라데이션 아래)에 그림. 프레임 고정, 드래그 = 사진 이동 */
   background?: boolean;
   border?: { color: string; width: number } | null;
+  /** 영상: 사용할 구간 시작(초). 구간 길이는 최대 3분 */
+  trimStart?: number;
+  /** 영상: 내보낼 때 원본 소리 빼기 */
+  muted?: boolean;
 }
 
 export interface StickerEl extends BaseEl {

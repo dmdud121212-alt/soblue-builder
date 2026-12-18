@@ -4,7 +4,7 @@ import './core/fonts';
 import './ui/styles.css';
 import App from './ui/App';
 import { loadSettings, setThumbMaker, startAutosave } from './store/persist';
-import { thumbnail, slidePng, zipAll } from './export/export';
+import { thumbnail, slidePng, zipAll, slideFile } from './export/export';
 import { useProject } from './store/project';
 import { pngSize } from './export/png';
 import { EL_DEFS, drawElement, type Env } from './canvas/render';
@@ -54,6 +54,17 @@ startAutosave();
     await new Promise((r) => setTimeout(r, 300));
     await fontsSettled();
     return draw().toDataURL('image/png');
+  },
+  /** 장 하나를 실제 저장 파일로 (영상 장은 MP4) */
+  async slideFileUrl(i: number) {
+    const p = useProject.getState().project!;
+    const f = await slideFile(p, i, 1);
+    const url = await new Promise<string>((res) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result as string);
+      r.readAsDataURL(f);
+    });
+    return { name: f.name, type: f.type, size: f.size, url };
   },
   async zipCount(ratio = 1) {
     const JSZip = (await import('jszip')).default;

@@ -6,6 +6,7 @@ import { getFiltered, getImage, getOutlined, LOGO_FACE } from '../core/assets';
 import { layoutText, parseMarkup, fitText, drawLayout, resolveText, type Layout, type Run } from '../core/text';
 import { buildBubble, getBubble } from '../bubbles';
 import { getSkin } from '../skins';
+import { mediaFrame, mediaKind, filteredFrame, frameSize, type Frame, type FrameSource } from '../media/clips';
 import { drawFx, measureFx } from '../textfx';
 import { halftonePattern } from '../core/pattern';
 import { FONTS, T } from '../core/tokens';
@@ -18,6 +19,10 @@ export interface Env {
   account: string;
   /** 편집 화면 전용 표시(빈 사진 안내문 등) */
   editing: boolean;
+  /** 내보내기: 영상 프레임을 이 시각에 맞춰 둔 것 */
+  frames?: FrameSource;
+  /** 썸네일 등: 영상을 재생시키지 않고 지금 프레임만 */
+  still?: boolean;
 }
 
 const rt = (s: string, env: Env) => resolveText(s, env.fields, env.page, env.total);
@@ -28,10 +33,15 @@ function drawPhoto(ctx: CanvasRenderingContext2D, el: PhotoEl, env: Env) {
   ctx.beginPath();
   ctx.rect(0, 0, el.w, el.h);
   ctx.clip();
-  const img = getFiltered(el.src, el.filter);
+  const kind = mediaKind(el.src);
+  let img: Frame | undefined;
+  if (kind === 'image') img = getFiltered(el.src, el.filter);
+  else {
+    const f = mediaFrame(el, env.frames, !env.still && !env.frames);
+    img = f && filteredFrame(el.id + (env.frames ? ':x' : ''), f, el.filter, env.frames ? 1800 : 720);
+  }
   if (img) {
-    const iw = img instanceof HTMLImageElement ? img.naturalWidth : img.width;
-    const ih = img instanceof HTMLImageElement ? img.naturalHeight : img.height;
+    const { w: iw, h: ih } = frameSize(img);
     const sc = Math.max(el.w / iw, el.h / ih) * Math.max(1, el.zoom);
     const dw = iw * sc, dh = ih * sc;
     const x = ((el.w - dw) / 2) * (1 + clamp(el.ox));
@@ -57,9 +67,9 @@ const clamp = (v: number) => Math.max(-1, Math.min(1, v || 0));
 
 /** 사진 드래그 → 오프셋 변화량 */
 export function photoPanDelta(el: PhotoEl, dx: number, dy: number) {
-  const img = getFiltered(el.src, 'none');
+  const img = mediaKind(el.src) === 'image' ? getFiltered(el.src, 'none') : mediaFrame(el, undefined, false);
   if (!img) return { ox: el.ox, oy: el.oy };
-  const iw = (img as HTMLImageElement).naturalWidth, ih = (img as HTMLImageElement).naturalHeight;
+  const { w: iw, h: ih } = frameSize(img);
   const sc = Math.max(el.w / iw, el.h / ih) * Math.max(1, el.zoom);
   const ow = iw * sc - el.w, oh = ih * sc - el.h;
   return {

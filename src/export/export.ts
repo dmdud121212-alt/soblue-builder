@@ -6,15 +6,27 @@ import { fontsSettled } from '../core/fonts';
 import { clearMeasureCache } from '../core/text';
 import { slideFileName } from './png';
 import { useSettings } from '../store/persist';
+import { slideHasMotion } from '../media/clips';
+import { slideVideo, stillFrames } from './video';
 
 export function projectTitle(p: Project) {
   return (p.fields['작품명'] || '').trim() || p.title;
 }
 
-export async function renderSlideCanvas(p: Project, index: number, ratio = 1): Promise<HTMLCanvasElement> {
+/** thumb: 자동 저장용 작은 미리보기 — 영상은 지금 보이는 프레임 그대로 (다시 찾지 않음) */
+export async function renderSlideCanvas(p: Project, index: number, ratio = 1, thumb = false): Promise<HTMLCanvasElement> {
   const slide = p.slides[index];
   await preloadAll(slideImageKeys(slide));
-  const env: Env = { fields: p.fields, page: index + 1, total: p.slides.length, account: useSettings.getState().account, editing: false };
+  const still = !thumb && slideHasMotion(slide) ? await stillFrames(p, index) : null;
+  try {
+    return await renderWith(p, index, ratio, { fields: p.fields, page: index + 1, total: p.slides.length, account: useSettings.getState().account, editing: false, frames: still?.frames, still: thumb });
+  } finally {
+    still?.dispose();
+  }
+}
+
+async function renderWith(p: Project, index: number, ratio: number, env: Env): Promise<HTMLCanvasElement> {
+  const slide = p.slides[index];
   const c = document.createElement('canvas');
   c.width = Math.round(p.width * ratio);
   c.height = Math.round(p.height * ratio);
@@ -38,19 +50,34 @@ export async function slidePng(p: Project, index: number, ratio = 1) {
   return toBlob(await renderSlideCanvas(p, index, ratio));
 }
 
-export async function allPngFiles(p: Project, ratio = 1, onProgress?: (n: number) => void): Promise<File[]> {
+export type Progress = (msg: string) => void;
+export const notes: string[] = [];
+
+/** 한 장을 파일로: 영상·GIF 가 있으면 MP4, 아니면 PNG */
+export async function slideFile(p: Project, i: number, ratio = 1, onProgress?: Progress): Promise<File> {
+  const title = projectTitle(p);
+  if (slideHasMotion(p.slides[i])) {
+    onProgress?.(`${i + 1}장 영상 만드는 중… 화면을 켜 두세요`);
+    const r = await slideVideo(p, i, (f) => onProgress?.(`${i + 1}장 영상 만드는 중… ${Math.min(99, Math.round(f * 100))}% · 화면을 켜 두세요`));
+    if (r.note) notes.push(`${i + 1}장: ${r.note}`);
+    return new File([r.blob], slideFileName(title, i, r.ext), { type: r.blob.type });
+  }
+  const b = await slidePng(p, i, ratio);
+  return new File([b], slideFileName(title, i), { type: 'image/png' });
+}
+
+export async function allFiles(p: Project, ratio = 1, onProgress?: Progress): Promise<File[]> {
   const out: File[] = [];
   for (let i = 0; i < p.slides.length; i++) {
-    const b = await slidePng(p, i, ratio);
-    out.push(new File([b], slideFileName(projectTitle(p), i), { type: 'image/png' }));
-    onProgress?.(i + 1);
+    onProgress?.(`만드는 중… ${i + 1}/${p.slides.length}장`);
+    out.push(await slideFile(p, i, ratio, onProgress));
   }
   return out;
 }
 
-export async function zipAll(p: Project, ratio = 1, onProgress?: (n: number) => void) {
+export async function zipAll(p: Project, ratio = 1, onProgress?: Progress) {
   const zip = new JSZip();
-  for (const f of await allPngFiles(p, ratio, onProgress)) zip.file(f.name, f);
+  for (const f of await allFiles(p, ratio, onProgress)) zip.file(f.name, f);
   return zip.generateAsync({ type: 'blob' });
 }
 
@@ -81,8 +108,8 @@ export async function download(blob: Blob, name: string) {
 }
 
 /** 폰: 공유 시트(사진 저장·인스타) / 미지원: ZIP 다운로드 */
-export async function shareOrZip(p: Project, ratio = 1, onProgress?: (n: number) => void): Promise<'shared' | 'zip' | 'cancel'> {
-  const files = await allPngFiles(p, ratio, onProgress);
+export async function shareOrZip(p: Project, ratio = 1, onProgress?: Progress): Promise<'shared' | 'zip' | 'cancel'> {
+  const files = await allFiles(p, ratio, onProgress);
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.canShare && nav.share && nav.canShare({ files }) && matchMedia('(pointer: coarse)').matches) {
     try {
@@ -99,6 +126,6 @@ export async function shareOrZip(p: Project, ratio = 1, onProgress?: (n: number)
 }
 
 export async function thumbnail(p: Project) {
-  const c = await renderSlideCanvas(p, 0, 0.22);
+  const c = await renderSlideCanvas(p, 0, 0.22, true);
   return c.toDataURL('image/jpeg', 0.72);
 }
