@@ -139,7 +139,8 @@ export function Swatches({ value, onChange, colors = PALETTE }: { value: string;
 }
 
 export function LogoFace({ size = 30 }: { size?: number }) {
-  return <img className="logo-face" src={assetUrlSync(LOGO_FACE)} alt="" width={size} height={size} />;
+  // 캔버스 로고와 같은 자리(눈·코·입 가운데)로 잘라 보여 주기
+  return <span className="logo-face" aria-hidden="true" style={{ width: size, height: size, backgroundImage: `url(${assetUrlSync(LOGO_FACE)})` }} />;
 }
 
 export function useViewport() {

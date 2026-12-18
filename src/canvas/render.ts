@@ -204,10 +204,10 @@ export function drawFaceCircle(ctx: CanvasRenderingContext2D, cx: number, cy: nu
   ctx.clip();
   const img = getImage(key);
   if (img) {
-    // 얼굴만 원형으로 (귀 일부는 잘림)
+    // 눈·코·입이 원 가운데 오도록, 원 안이 전부 얼굴로 채워지게 (흰 배경이 안 보이게)
     const iw = img.naturalWidth, ih = img.naturalHeight;
-    const side = iw * 0.74;
-    const sx = iw * 0.1, sy = ih * 0.24;
+    const side = iw * 0.655;
+    const sx = iw * 0.18, sy = ih * 0.175;
     ctx.drawImage(img, sx, sy, side, side, cx - r, cy - r, r * 2, r * 2);
   }
   ctx.restore();
