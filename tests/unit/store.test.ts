@@ -15,3 +15,32 @@ describe('장 추가 제한', () => {
     expect(useProject.getState().project!.slides.length).toBe(15);
   });
 });
+
+describe('장 순서 바꾸기 · 복제 · 삭제', () => {
+  it('끌어서 옮기면 순서가 바뀌고 보던 장을 계속 본다', () => {
+    useProject.getState().load(newProject('basic'));
+    const st = () => useProject.getState();
+    const ids = st().project!.slides.map((s) => s.id);
+    st().setSlideIndex(1);
+    st().reorderSlide(0, 3);
+    expect(st().project!.slides.map((s) => s.id)).toEqual([ids[1], ids[2], ids[3], ids[0], ids[4]]);
+    expect(st().project!.slides[st().slideIndex].id).toBe(ids[1]);
+    st().reorderSlide(4, 0);
+    expect(st().project!.slides[0].id).toBe(ids[4]);
+    st().undo();
+    st().undo();
+    expect(st().project!.slides.map((s) => s.id)).toEqual(ids);
+  });
+  it('복제는 바로 뒤에, 삭제는 한 장 남을 때까지', () => {
+    useProject.getState().load(newProject('basic'));
+    const st = () => useProject.getState();
+    const first = st().project!.slides[0];
+    expect(st().duplicateSlide(0)).toBe(true);
+    const copy = st().project!.slides[1];
+    expect(copy.id).not.toBe(first.id);
+    expect(copy.elements.length).toBe(first.elements.length);
+    expect(st().slideIndex).toBe(1);
+    for (let i = 0; i < 10; i++) st().deleteSlide(0);
+    expect(st().project!.slides.length).toBe(1);
+  });
+});

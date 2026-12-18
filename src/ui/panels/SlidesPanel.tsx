@@ -92,7 +92,8 @@ export default function SlidesPanel() {
           style={{ color: '#c62828', borderColor: '#c62828' }}
           disabled={project.slides.length <= 1}
           onClick={() => {
-            if (confirm(`${slideIndex + 1}장 "${slide.name}" 을(를) 삭제할까요?`)) st.deleteSlide(slideIndex);
+            st.deleteSlide(slideIndex);
+            toast(`${slideIndex + 1}장을 삭제했어요 · 되돌리기(↶)로 살릴 수 있어요`);
           }}
         >
           이 장 삭제

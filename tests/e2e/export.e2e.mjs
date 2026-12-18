@@ -23,9 +23,9 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(URL);
   await page.locator('.set-card').first().locator('button.big').click();
-  await page.waitForFunction(() => document.querySelectorAll('.chip:not(.add)').length > 0);
+  await page.waitForFunction(() => document.querySelectorAll('.chip[data-slide-idx]').length > 0);
 
-  const n = await page.evaluate(() => document.querySelectorAll('.chip:not(.add)').length);
+  const n = await page.evaluate(() => document.querySelectorAll('.chip[data-slide-idx]').length);
   check(n === 5, `기본 5장으로 시작 (${n}장)`);
   for (let i = 0; i < n; i++) {
     const s = await page.evaluate((i) => window.__soblue.exportSlide(i, 1), i);

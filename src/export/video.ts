@@ -1,6 +1,6 @@
 // 영상이 있는 장 → MP4 (H.264 + 원본 소리). 모두 브라우저 안에서 처리
 // 1순위: WebCodecs VideoEncoder + mp4-muxer, 소리는 원본 AAC 를 그대로 옮김(재인코딩 없음) → 안 되면 AudioEncoder
-// 2순위: MediaRecorder (실시간 녹화, 소리 없음)
+// 2순위: MediaRecorder (실시간 녹화, 소리는 Web Audio 로 같이 녹음)
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
 import type { PhotoEl, Project } from '../core/types';
 import { renderSlide, slideImageKeys, type Env } from '../canvas/render';
@@ -93,6 +93,25 @@ interface AudioTrack {
 }
 
 /** MP4/MOV 의 AAC 소리를 구간만 잘라 그대로 꺼낸다 (메모리 아끼려고 필요한 부분만 읽음) */
+/** AAC 설정값(AudioSpecificConfig)에서 샘플레이트·채널 수 읽기 — MOV 머리값은 틀릴 때가 있음 */
+export function parseAsc(d: Uint8Array): { sampleRate: number; channels: number } | null {
+  const RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+  let bit = 0;
+  const read = (n: number) => {
+    let v = 0;
+    for (let k = 0; k < n; k++, bit++) v = (v << 1) | ((d[bit >> 3] >> (7 - (bit & 7))) & 1);
+    return v >>> 0;
+  };
+  if (d.length < 2) return null;
+  let ot = read(5);
+  if (ot === 31) ot = 32 + read(6);
+  const fi = read(4);
+  const sampleRate = fi === 15 ? read(24) : RATES[fi];
+  const ch = read(4);
+  if (!sampleRate || !ch) return null;
+  return { sampleRate, channels: ch >= 2 ? 2 : 1 };
+}
+
 async function extractAac(blob: Blob, start: number, len: number): Promise<AudioTrack | null> {
   // MP4·MOV 만 (첫 상자가 ftyp)
   const head = new Uint8Array(await blob.slice(4, 8).arrayBuffer());
@@ -118,12 +137,22 @@ async function extractAac(blob: Blob, start: number, len: number): Promise<Audio
   if (!info) return null;
   const tr = (info as NonNullable<typeof info>).audioTracks?.[0];
   if (!tr || !tr.codec.startsWith('mp4a') || !tr.audio) return null;
+  type Esds = { esd: { findDescriptor(t: number): { findDescriptor(t: number): { data: Uint8Array } | undefined } | undefined } };
+  type Entry = { esds?: Esds; wave?: { esds?: Esds; boxes?: { type: string }[] }; boxes?: { type: string }[] };
   const trak = file.getTrackById(tr.id) as unknown as {
-    mdia: { minf: { stbl: { stsd: { entries: { esds?: { esd: { findDescriptor(t: number): { findDescriptor(t: number): { data: Uint8Array } | undefined } | undefined } } }[] } } } };
+    mdia: { minf: { stbl: { stsd: { entries: Entry[] } } } };
     samples: { cts: number; duration: number; offset: number; size: number }[];
   };
-  const dsi = trak.mdia.minf.stbl.stsd.entries[0]?.esds?.esd.findDescriptor(4)?.findDescriptor(5)?.data;
+  // 아이폰 MOV 는 esds 가 'wave' 상자 안에 들어 있음
+  const entry = trak.mdia.minf.stbl.stsd.entries[0];
+  const esds =
+    entry?.esds ??
+    entry?.wave?.esds ??
+    (entry?.wave?.boxes?.find((b) => b.type === 'esds') as Esds | undefined) ??
+    (entry?.boxes?.find((b) => b.type === 'esds') as Esds | undefined);
+  const dsi = esds?.esd.findDescriptor(4)?.findDescriptor(5)?.data;
   if (!dsi || !trak.samples?.length) return null;
+  const asc = parseAsc(dsi);
   const ts = tr.timescale;
   const want = trak.samples.filter((s) => s.cts / ts >= start - 0.001 && s.cts / ts < start + len);
   if (!want.length) return null;
@@ -142,8 +171,8 @@ async function extractAac(blob: Blob, start: number, len: number): Promise<Audio
     i = j + 1;
   }
   return {
-    sampleRate: tr.audio.sample_rate,
-    numberOfChannels: Math.min(2, tr.audio.channel_count),
+    sampleRate: asc?.sampleRate ?? tr.audio.sample_rate,
+    numberOfChannels: asc?.channels ?? Math.min(2, tr.audio.channel_count),
     raw: { codec: tr.codec, description: dsi, chunks },
   };
 }
@@ -208,6 +237,15 @@ async function pickAvc(width: number, height: number): Promise<VideoEncoderConfi
     }
   }
   return null;
+}
+
+/** 소리까지 녹화할 때 고를 형식 — 인스타가 받는 H.264+AAC 우선 */
+function withAudioType(type: string) {
+  if (type.startsWith('video/mp4'))
+    for (const t of ['video/mp4;codecs="avc1.640028,mp4a.40.2"', 'video/mp4;codecs="avc1.42E01E,mp4a.40.2"', 'video/mp4;codecs=avc1,mp4a.40.2'])
+      if (MediaRecorder.isTypeSupported(t)) return t;
+  if (type.startsWith('video/webm')) return 'video/webm';
+  return type.replace(/;codecs=.*/, '');
 }
 
 function recorderType() {
@@ -341,7 +379,7 @@ export async function slideVideo(p: Project, index: number, onProgress?: (f: num
     const avc = await pickAvc(W, H);
     if (avc) return await viaWebCodecs(avc, els, prep, D, draw, canvas, onProgress);
     const type = recorderType();
-    if (type) return await viaRecorder(type, prep, D, draw, canvas, onProgress);
+    if (type) return (await viaRecorder(type, els, prep, D, draw, canvas, onProgress))!;
     throw new Error('이 브라우저는 영상 저장을 지원하지 않아요. 크롬이나 사파리 최신 버전에서 해 주세요');
   } finally {
     prep.dispose();
@@ -358,6 +396,14 @@ async function viaWebCodecs(
   onProgress?: (f: number) => void,
 ): Promise<VideoResult> {
   const { track, wanted } = await slideAudio(els, prep, D);
+  if (wanted && !track) {
+    // 원본 소리를 못 꺼냈으면, 소리까지 같이 녹화되는 방식으로 (아이폰 사파리 등)
+    const rt = recorderType();
+    if (rt?.startsWith('video/mp4')) {
+      const r = await viaRecorder(rt, els, prep, D, draw, canvas, onProgress, true);
+      if (r) return r;
+    }
+  }
   const target = new ArrayBufferTarget();
   const muxer = new Muxer({
     target,
@@ -408,21 +454,103 @@ async function viaWebCodecs(
   };
 }
 
+// ---------- 녹화 방식일 때 소리 ----------
+let sharedCtx: AudioContext | null = null;
+/** 아이폰은 손으로 누를 때 깨운 AudioContext 만 소리를 낸다 → 첫 터치 때 미리 깨워 둔다 */
+export function audioCtx(): AudioContext | null {
+  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AC) return null;
+  if (!sharedCtx || sharedCtx.state === 'closed') sharedCtx = new AC();
+  if (sharedCtx.state !== 'running') void sharedCtx.resume().catch(() => {});
+  return sharedCtx;
+}
+if (typeof window !== 'undefined') {
+  const wake = () => {
+    const c = audioCtx();
+    if (c) {
+      // 아주 짧은 무음을 한 번 틀어야 iOS 에서 완전히 풀림
+      const src = c.createBufferSource();
+      src.buffer = c.createBuffer(1, 1, 22050);
+      src.connect(c.destination);
+      src.start();
+    }
+  };
+  window.addEventListener('pointerdown', wake, { capture: true, passive: true });
+  window.addEventListener('touchend', wake, { capture: true, passive: true });
+}
+
+async function recorderAudio(els: PhotoEl[], prep: Prepared, D: number) {
+  const el = els.filter((e) => !e.muted && prep.clips.has(e.id)).sort((a, b) => prep.clips.get(b.id)!.len - prep.clips.get(a.id)!.len)[0];
+  if (!el?.src) return { wanted: false as const };
+  try {
+    const ctx = audioCtx();
+    const blob = await getBlob(el.src);
+    if (!ctx || !blob || blob.size > 300 * 1024 * 1024 || typeof ctx.createMediaStreamDestination !== 'function') return { wanted: true as const };
+    const buf = await new Promise<AudioBuffer>((res, rej) => {
+      void blob.arrayBuffer().then((ab) => ctx.decodeAudioData(ab, res, rej));
+    });
+    const dest = ctx.createMediaStreamDestination();
+    const c = prep.clips.get(el.id)!;
+    let node: AudioBufferSourceNode | null = null;
+    return {
+      wanted: true as const,
+      track: dest.stream.getAudioTracks()[0],
+      start: () => {
+        node = ctx.createBufferSource();
+        node.buffer = buf;
+        node.connect(dest);
+        node.start(0, c.start, Math.min(c.len, D));
+      },
+      stop: () => {
+        try {
+          node?.stop();
+        } catch {
+          /* 이미 멈춤 */
+        }
+        node?.disconnect();
+      },
+    };
+  } catch {
+    return { wanted: true as const };
+  }
+}
+
 async function viaRecorder(
   type: string,
+  els: PhotoEl[],
   prep: Prepared,
   D: number,
   draw: (t: number) => void,
   canvas: HTMLCanvasElement,
   onProgress?: (f: number) => void,
-): Promise<VideoResult> {
+  needAudio = false,
+): Promise<VideoResult | null> {
+  const au = await recorderAudio(els, prep, D);
+  if (needAudio && !('track' in au && au.track)) return null;
   const stream = canvas.captureStream(FPS);
-  const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 8_000_000 });
+  if ('track' in au && au.track) stream.addTrack(au.track);
+  const hasAudio = 'track' in au && !!au.track;
+  const mime = hasAudio ? withAudioType(type) : type;
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000, audioBitsPerSecond: 160_000 });
   const parts: Blob[] = [];
   rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
   const stopped = new Promise<void>((r) => (rec.onstop = () => r()));
   rec.start(1000);
-  await drive(prep, D, true, (t) => draw(t), onProgress);
+  let begun = false;
+  await drive(
+    prep,
+    D,
+    true,
+    (t) => {
+      if (!begun && 'start' in au && au.start) {
+        begun = true;
+        au.start();
+      }
+      draw(t);
+    },
+    onProgress,
+  );
+  if ('stop' in au && au.stop) au.stop();
   rec.stop();
   await stopped;
   stream.getTracks().forEach((t) => t.stop());
@@ -430,7 +558,11 @@ async function viaRecorder(
   return {
     blob: new Blob(parts, { type: mp4 ? 'video/mp4' : 'video/webm' }),
     ext: mp4 ? 'mp4' : 'webm',
-    audio: false,
-    note: mp4 ? '이 브라우저에서는 소리 없이 저장돼요' : '이 브라우저는 MP4 를 못 만들어서 WebM(소리 없음)으로 저장했어요. 인스타에 올리려면 크롬·사파리 최신 버전을 써 주세요',
+    audio: hasAudio,
+    note: !mp4
+      ? '이 브라우저는 MP4 를 못 만들어서 WebM 으로 저장했어요. 인스타에 올리려면 크롬·사파리 최신 버전을 써 주세요'
+      : au.wanted && !hasAudio
+        ? '이 브라우저에서는 소리 없이 저장돼요'
+        : undefined,
   };
 }

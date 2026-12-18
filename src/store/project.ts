@@ -34,6 +34,8 @@ interface Actions {
   duplicateSlide: (i: number) => boolean;
   deleteSlide: (i: number) => void;
   moveSlide: (i: number, dir: -1 | 1) => void;
+  /** from 번째 장을 빼서 to 자리에 끼운다 (드래그 순서 바꾸기) */
+  reorderSlide: (from: number, to: number) => void;
   undo: () => void;
   redo: () => void;
 }
@@ -175,6 +177,20 @@ export const useProject = create<State & Actions>((set, get) => {
         return { ...pp, slides };
       });
       set({ slideIndex: j });
+    },
+    reorderSlide: (from, to) => {
+      const p = get().project;
+      if (!p) return;
+      const n = p.slides.length;
+      if (from < 0 || from >= n) return;
+      const t = Math.max(0, Math.min(n - 1, to));
+      if (t === from) return;
+      const curId = p.slides[get().slideIndex]?.id;
+      const slides = [...p.slides];
+      const [moved] = slides.splice(from, 1);
+      slides.splice(t, 0, moved);
+      mutate((pp) => ({ ...pp, slides }));
+      set({ slideIndex: Math.max(0, slides.findIndex((s) => s.id === curId)) });
     },
 
     undo: () => {
