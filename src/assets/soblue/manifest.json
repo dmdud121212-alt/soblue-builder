@@ -1,0 +1,162 @@
+[
+  {
+    "id": "pose-bowtie",
+    "name": "손 흔들기(나비넥타이)",
+    "kind": "pose",
+    "w": 411,
+    "h": 505,
+    "removed": 0
+  },
+  {
+    "id": "pose-coffee",
+    "name": "커피",
+    "kind": "pose",
+    "w": 411,
+    "h": 463,
+    "removed": 0
+  },
+  {
+    "id": "pose-fish",
+    "name": "생선",
+    "kind": "pose",
+    "w": 452,
+    "h": 469,
+    "removed": 0
+  },
+  {
+    "id": "pose-flower",
+    "name": "꽃",
+    "kind": "pose",
+    "w": 424,
+    "h": 462,
+    "removed": 0
+  },
+  {
+    "id": "pose-tears",
+    "name": "눈물",
+    "kind": "pose",
+    "w": 382,
+    "h": 459,
+    "removed": 0
+  },
+  {
+    "id": "pose-sleepy",
+    "name": "졸림",
+    "kind": "pose",
+    "w": 499,
+    "h": 427,
+    "removed": 0
+  },
+  {
+    "id": "pose-reading",
+    "name": "독서",
+    "kind": "pose",
+    "w": 390,
+    "h": 455,
+    "removed": 0
+  },
+  {
+    "id": "pose-cake",
+    "name": "케이크",
+    "kind": "pose",
+    "w": 436,
+    "h": 449,
+    "removed": 0
+  },
+  {
+    "id": "pose-hat",
+    "name": "인사(모자)",
+    "kind": "pose",
+    "w": 525,
+    "h": 440,
+    "removed": 0
+  },
+  {
+    "id": "pose-back",
+    "name": "뒷모습 손인사",
+    "kind": "pose",
+    "w": 346,
+    "h": 454,
+    "removed": 0
+  },
+  {
+    "id": "face-01",
+    "name": "시큰둥",
+    "kind": "face",
+    "w": 473,
+    "h": 463,
+    "removed": 0
+  },
+  {
+    "id": "face-02",
+    "name": "헤헤",
+    "kind": "face",
+    "w": 470,
+    "h": 466,
+    "removed": 0
+  },
+  {
+    "id": "face-03",
+    "name": "글썽",
+    "kind": "face",
+    "w": 473,
+    "h": 470,
+    "removed": 0
+  },
+  {
+    "id": "face-04",
+    "name": "울컥",
+    "kind": "face",
+    "w": 474,
+    "h": 471,
+    "removed": 0
+  },
+  {
+    "id": "face-05",
+    "name": "체념",
+    "kind": "face",
+    "w": 473,
+    "h": 472,
+    "removed": 0
+  },
+  {
+    "id": "face-06",
+    "name": "놀람",
+    "kind": "face",
+    "w": 473,
+    "h": 463,
+    "removed": 0
+  },
+  {
+    "id": "face-07",
+    "name": "삐죽",
+    "kind": "face",
+    "w": 468,
+    "h": 464,
+    "removed": 0
+  },
+  {
+    "id": "face-08",
+    "name": "활짝",
+    "kind": "face",
+    "w": 474,
+    "h": 471,
+    "removed": 0
+  },
+  {
+    "id": "face-09",
+    "name": "부끄",
+    "kind": "face",
+    "w": 474,
+    "h": 466,
+    "removed": 0
+  },
+  {
+    "id": "face-10",
+    "name": "버럭",
+    "kind": "face",
+    "w": 487,
+    "h": 464,
+    "removed": 0
+  }
+]

@@ -1,0 +1,170 @@
+{
+ "name": "소블루 별점",
+ "desc": "항목별 점수 + 총평",
+ "bg": {
+  "color": "#F5F4EF",
+  "dots": {
+   "color": "rgba(17,17,17,0.10)",
+   "size": 10,
+   "radius": 1.7
+  },
+  "gradient": null
+ },
+ "elements": [
+  {
+   "type": "textfx",
+   "preset": "retro-bw",
+   "x": 150,
+   "y": 66,
+   "text": "소블루 별점"
+  },
+  {
+   "type": "text",
+   "x": 72,
+   "y": 300,
+   "w": 936,
+   "text": "『[작품명]』 [연도]\n^출연 [배우명], [배우명] · 총 [N]부작",
+   "font": "Noto Sans KR",
+   "fontSize": 46,
+   "fontWeight": 700,
+   "color": "#111111",
+   "accent": "#1E3FD8",
+   "align": "left",
+   "lineHeight": 1.5,
+   "letterSpacing": 0,
+   "box": {
+    "fill": "#FFFFFF",
+    "stroke": "#111111",
+    "strokeWidth": 3,
+    "padX": 34,
+    "padY": 24,
+    "radius": 0,
+    "shadow": {
+     "dx": 10,
+     "dy": 10,
+     "color": "#1E3FD8"
+    }
+   }
+  },
+  {
+   "type": "text",
+   "x": 640,
+   "y": 334,
+   "w": 0,
+   "text": "[플랫폼]",
+   "font": "Noto Sans KR",
+   "fontSize": 24,
+   "fontWeight": 700,
+   "color": "#FFFFFF",
+   "accent": "#FFFFFF",
+   "align": "left",
+   "lineHeight": 1.3,
+   "letterSpacing": 0,
+   "box": {
+    "fill": "#1E3FD8",
+    "stroke": "#1E3FD8",
+    "strokeWidth": 0,
+    "padX": 18,
+    "padY": 4,
+    "radius": 30,
+    "shadow": null
+   }
+  },
+  {
+   "type": "text",
+   "x": 800,
+   "y": 334,
+   "w": 0,
+   "text": "[장르]",
+   "font": "Noto Sans KR",
+   "fontSize": 24,
+   "fontWeight": 700,
+   "color": "#FFFFFF",
+   "accent": "#FFFFFF",
+   "align": "left",
+   "lineHeight": 1.3,
+   "letterSpacing": 0,
+   "box": {
+    "fill": "#111111",
+    "stroke": "#111111",
+    "strokeWidth": 0,
+    "padX": 18,
+    "padY": 4,
+    "radius": 30,
+    "shadow": null
+   }
+  },
+  {
+   "type": "rating",
+   "x": 72,
+   "y": 540,
+   "w": 936,
+   "icon": "face",
+   "fs": 1,
+   "rows": [
+    {
+     "label": "스토리",
+     "score": 4.5
+    },
+    {
+     "label": "연출",
+     "score": 4
+    },
+    {
+     "label": "캐릭터",
+     "score": 5
+    },
+    {
+     "label": "재시청 의사",
+     "score": 3.5
+    }
+   ]
+  },
+  {
+   "type": "bubble",
+   "shape": "speech",
+   "x": 50,
+   "y": 980,
+   "w": 640,
+   "h": 270,
+   "text": "*총평*\n느리게 가는데 이상하게 계속 보게 됨.\n주말 정주행 강력 추천.",
+   "fontSize": 30,
+   "tail": {
+    "x": 189,
+    "y": 300
+   }
+  },
+  {
+   "type": "sticker",
+   "src": "soblue:pose-cake",
+   "x": 740,
+   "y": 950,
+   "w": 300,
+   "outline": 0
+  },
+  {
+   "type": "logo",
+   "x": 410,
+   "y": 1264,
+   "size": 50,
+   "theme": "dark"
+  },
+  {
+   "type": "text",
+   "x": 684,
+   "y": 1288,
+   "w": 360,
+   "text": "© [제작사 / 플랫폼]",
+   "font": "Noto Sans KR",
+   "fontSize": 20,
+   "fontWeight": 400,
+   "color": "#555555",
+   "accent": "#1E3FD8",
+   "align": "right",
+   "lineHeight": 1.3,
+   "letterSpacing": 0,
+   "box": null
+  }
+ ],
+ "kind": "rating"
+}

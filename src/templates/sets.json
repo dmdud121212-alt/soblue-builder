@@ -1,0 +1,38 @@
+[
+ {
+  "id": "basic",
+  "name": "기본 리뷰 세트",
+  "desc": "시안 그대로 — 표지 · 소개 · 명장면 · 별점 · 마지막",
+  "slides": [
+   "cover",
+   "intro",
+   "scene",
+   "rating",
+   "outro"
+  ]
+ },
+ {
+  "id": "news",
+  "name": "뉴스형 세트",
+  "desc": "표지 B + 상하 분할 소개",
+  "slides": [
+   "coverB",
+   "split",
+   "scene",
+   "rating",
+   "outro"
+  ]
+ },
+ {
+  "id": "mood",
+  "name": "감성형 세트",
+  "desc": "표지 A + 대사 장면",
+  "slides": [
+   "coverA",
+   "dialogue",
+   "scene",
+   "rating",
+   "outro"
+  ]
+ }
+]

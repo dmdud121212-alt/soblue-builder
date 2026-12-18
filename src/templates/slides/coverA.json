@@ -1,0 +1,77 @@
+{
+ "name": "표지 A 감성형",
+ "desc": "카테고리 라벨 + 큰 제목 + 하단 로고",
+ "bg": {
+  "color": "#202020",
+  "dots": {
+   "color": "rgba(0,0,0,0.30)",
+   "size": 8,
+   "radius": 1.6
+  },
+  "gradient": {
+   "height": 820,
+   "opacity": 0.7
+  }
+ },
+ "elements": [
+  {
+   "type": "photo",
+   "x": 0,
+   "y": 0,
+   "w": 1080,
+   "h": 1350,
+   "background": true,
+   "filter": "gray",
+   "placeholder": "풀블리드 스틸 (야간 장면 추천)",
+   "border": null
+  },
+  {
+   "type": "text",
+   "x": 72,
+   "y": 80,
+   "w": 0,
+   "text": "[장르] 추천\n정주행 기록",
+   "font": "Gowun Batang",
+   "fontSize": 40,
+   "fontWeight": 700,
+   "color": "#FFFFFF",
+   "accent": "#1E3FD8",
+   "align": "left",
+   "lineHeight": 1.35,
+   "letterSpacing": 0,
+   "box": null
+  },
+  {
+   "type": "text",
+   "x": 72,
+   "y": 760,
+   "w": 900,
+   "text": "[작품명]\n보고 나서\n한참 못 잤다",
+   "font": "Nanum Pen Script",
+   "fontSize": 150,
+   "fontWeight": 400,
+   "color": "#FFFFFF",
+   "accent": "#1E3FD8",
+   "align": "left",
+   "lineHeight": 0.95,
+   "letterSpacing": 0,
+   "box": null
+  },
+  {
+   "type": "sticker",
+   "src": "soblue:face-05",
+   "x": 800,
+   "y": 1080,
+   "w": 170,
+   "outline": 5
+  },
+  {
+   "type": "logo",
+   "x": 405,
+   "y": 1258,
+   "size": 52,
+   "theme": "light"
+  }
+ ],
+ "kind": "coverA"
+}

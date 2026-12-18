@@ -1,0 +1,100 @@
+{
+  "name": "마지막 장",
+  "desc": "또 봐… + 팔로우 + 다음 리뷰 예고",
+  "bg": {
+    "color": "#161616",
+    "dots": {
+      "color": "rgba(255,255,255,0.07)",
+      "size": 8,
+      "radius": 1.5
+    },
+    "gradient": null
+  },
+  "elements": [
+    {
+      "type": "textfx",
+      "preset": "retro-blue",
+      "x": 60,
+      "y": 70,
+      "text": "오늘의 리뷰\n여기까지",
+      "fontSize": 130,
+      "depth": 10,
+      "outline": 5,
+      "dot": 10,
+      "sub": "~ 소블루의 정주행 일지 ~",
+      "subColor": "#FFFFFF"
+    },
+    {
+      "type": "sticker",
+      "src": "soblue:pose-back",
+      "x": 360,
+      "y": 470,
+      "w": 360,
+      "outline": 4
+    },
+    {
+      "type": "bubble",
+      "shape": "murmur",
+      "x": 640,
+      "y": 520,
+      "w": 380,
+      "h": 160,
+      "text": "또 봐…",
+      "fontSize": 84,
+      "textColor": "#FFFFFF",
+      "halo": null
+    },
+    {
+      "type": "text",
+      "x": 72,
+      "y": 1000,
+      "w": 936,
+      "text": "*다음 리뷰 예고*  [다음 작품]",
+      "font": "Noto Sans KR",
+      "fontSize": 38,
+      "fontWeight": 700,
+      "color": "#111111",
+      "accent": "#1E3FD8",
+      "align": "center",
+      "lineHeight": 1.4,
+      "letterSpacing": 0,
+      "box": {
+        "fill": "#FFFFFF",
+        "stroke": "#111111",
+        "strokeWidth": 3,
+        "padX": 30,
+        "padY": 22,
+        "radius": 0,
+        "shadow": {
+          "dx": 10,
+          "dy": 10,
+          "color": "#1E3FD8"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "x": 0,
+      "y": 1150,
+      "w": 1080,
+      "text": "저장 · 공유 · 팔로우는 *@[계정명]*",
+      "font": "Noto Sans KR",
+      "fontSize": 34,
+      "fontWeight": 500,
+      "color": "#FFFFFF",
+      "accent": "#9DB5FF",
+      "align": "center",
+      "lineHeight": 1.3,
+      "letterSpacing": 0,
+      "box": null
+    },
+    {
+      "type": "logo",
+      "x": 405,
+      "y": 1250,
+      "size": 52,
+      "theme": "light"
+    }
+  ],
+  "kind": "outro"
+}

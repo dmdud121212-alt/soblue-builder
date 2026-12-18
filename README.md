@@ -1,0 +1,30 @@
+# 소블루 말풍선 리뷰 빌더 (1단계 MVP)
+
+**바로 쓰기:** https://dmdud121212-alt.github.io/soblue-builder/  
+`main`에 올리면 GitHub Actions가 테스트·빌드 후 GitHub Pages에 자동 배포합니다.
+
+## 실행
+```bash
+npm install
+npm run dev          # http://localhost:5173 (폰은 같은 와이파이에서 표시되는 Network 주소로 접속)
+```
+
+## 확인
+```bash
+npm test             # 단위 테스트 (PNG 해상도 판독, 파일명, 말풍선 11종, 템플릿, 15장 제한)
+npm run build        # 타입 검사 + 배포용 빌드 (dist/)
+npm run test:e2e     # 빌드 결과를 브라우저로 열어 추출 PNG가 1080×1350 / 2x 2160×2700인지 확인
+```
+
+## 소블루 스티커 다시 자르기
+```bash
+npm run slice        # references/character/*.jpg → src/assets/soblue/*.png
+```
+※ 원본 시트(`references/`)는 이 공개 저장소에 올리지 않았습니다. 다시 자르려면 원본을 `references/character/`에 넣고 실행하세요.
+결과는 앱의 `#/assets` 페이지에서 투명 배경 위로 확인할 수 있습니다.
+글자 없는 원본 PNG가 있으면 `src/assets/soblue/`에 넣고 `manifest.json`에 등록하면 됩니다.
+
+## 확장
+- 말풍선 모양: `src/bubbles/shapes/*.ts` 파일 추가
+- 스킨: `src/skins/*.ts` / 글자 스티커: `src/textfx/presets/*.ts`
+- 장 템플릿: `src/templates/slides/*.json`, 홈 세트: `src/templates/sets.json`

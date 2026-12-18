@@ -1,0 +1,19 @@
+// 폰트 파일을 앱에 같이 묶는 기본 빌드용 (Claude 페이지 빌드에서는 fonts-cdn.ts 로 교체)
+import '@fontsource/noto-sans-kr/400.css';
+import '@fontsource/noto-sans-kr/500.css';
+import '@fontsource/noto-sans-kr/700.css';
+import '@fontsource/noto-sans-kr/900.css';
+import '@fontsource/gowun-batang/400.css';
+import '@fontsource/gowun-batang/700.css';
+import '@fontsource/gowun-dodum/400.css';
+import '@fontsource/black-han-sans/400.css';
+import '@fontsource/jua/400.css';
+import '@fontsource/nanum-pen-script/400.css';
+import '@fontsource/do-hyeon/400.css';
+import '@fontsource/song-myung/400.css';
+import '@fontsource/nanum-myeongjo/400.css';
+import '@fontsource/nanum-myeongjo/700.css';
+import '@fontsource/nanum-myeongjo/800.css';
+import '@fontsource/bagel-fat-one/400.css';
+import '@fontsource/gasoek-one/400.css';
+import 'galmuri/dist/galmuri.css';

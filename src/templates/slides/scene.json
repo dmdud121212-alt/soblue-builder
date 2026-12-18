@@ -1,0 +1,152 @@
+{
+ "name": "명장면",
+ "desc": "스틸 + 말풍선 + 소블루 리액션",
+ "bg": {
+  "color": "#2f2f2f",
+  "dots": {
+   "color": "rgba(0,0,0,0.30)",
+   "size": 8,
+   "radius": 1.6
+  },
+  "gradient": null
+ },
+ "elements": [
+  {
+   "type": "photo",
+   "x": 0,
+   "y": 0,
+   "w": 1080,
+   "h": 1350,
+   "background": true,
+   "filter": "gray",
+   "placeholder": "명장면 스틸 또는 영상",
+   "border": null
+  },
+  {
+   "type": "text",
+   "x": 72,
+   "y": 80,
+   "w": 0,
+   "text": "『[작품명]』 EP.07\n^[인물 A] *X* [인물 B]",
+   "font": "Noto Sans KR",
+   "fontSize": 50,
+   "fontWeight": 700,
+   "color": "#111111",
+   "accent": "#1E3FD8",
+   "align": "center",
+   "lineHeight": 1.3,
+   "letterSpacing": 0,
+   "box": {
+    "fill": "#FFFFFF",
+    "stroke": "#111111",
+    "strokeWidth": 3,
+    "padX": 36,
+    "padY": 20,
+    "radius": 0,
+    "shadow": {
+     "dx": 10,
+     "dy": 10,
+     "color": "#1E3FD8"
+    }
+   }
+  },
+  {
+   "type": "bubble",
+   "shape": "speech",
+   "x": 64,
+   "y": 360,
+   "w": 540,
+   "h": 320,
+   "text": "여기서 나 진짜\n소리 내서 울었음",
+   "fontSize": 40,
+   "tail": {
+    "x": 159,
+    "y": 372
+   }
+  },
+  {
+   "type": "bubble",
+   "shape": "shout",
+   "x": 540,
+   "y": 560,
+   "w": 500,
+   "h": 380,
+   "text": "아니 여기서\n끊는다고?!",
+   "fontSize": 48
+  },
+  {
+   "type": "text",
+   "x": 72,
+   "y": 1060,
+   "w": 600,
+   "text": "*#명장면* 비 오는 정류장, 끝내 우산을 건네지 못하는 장면",
+   "font": "Noto Sans KR",
+   "fontSize": 32,
+   "fontWeight": 400,
+   "color": "#111111",
+   "accent": "#1E3FD8",
+   "align": "left",
+   "lineHeight": 1.45,
+   "letterSpacing": 0,
+   "box": {
+    "fill": "#FFFFFF",
+    "stroke": "#111111",
+    "strokeWidth": 3,
+    "padX": 30,
+    "padY": 22,
+    "radius": 0,
+    "shadow": null,
+    "dotted": true
+   }
+  },
+  {
+   "type": "sticker",
+   "src": "soblue:pose-tears",
+   "x": 770,
+   "y": 900,
+   "w": 280,
+   "outline": 4
+  },
+  {
+   "type": "logo",
+   "x": 405,
+   "y": 1258,
+   "size": 52,
+   "theme": "light"
+  },
+  {
+   "type": "text",
+   "x": 684,
+   "y": 1290,
+   "w": 360,
+   "text": "© [제작사 / 플랫폼]",
+   "font": "Noto Sans KR",
+   "fontSize": 20,
+   "fontWeight": 400,
+   "color": "#DDDDDD",
+   "accent": "#1E3FD8",
+   "align": "right",
+   "lineHeight": 1.3,
+   "letterSpacing": 0,
+   "box": null
+  },
+  {
+   "type": "text",
+   "x": 888,
+   "y": 36,
+   "w": 150,
+   "text": "{{page}} / {{total}}",
+   "font": "Black Han Sans",
+   "fontSize": 22,
+   "fontWeight": 400,
+   "color": "#FFFFFF",
+   "accent": "#1E3FD8",
+   "align": "right",
+   "lineHeight": 1.3,
+   "letterSpacing": 2,
+   "box": null,
+   "opacity": 0.75
+  }
+ ],
+ "kind": "scene"
+}

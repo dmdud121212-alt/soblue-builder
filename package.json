@@ -1,0 +1,49 @@
+{
+  "name": "soblue-builder",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc -b && vite build",
+    "build:page": "vite build --mode artifact",
+    "preview": "vite preview --host",
+    "slice": "tsx scripts/slice-soblue.ts",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/export.e2e.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bagel-fat-one": "^5.3.1",
+    "@fontsource/black-han-sans": "^5.3.1",
+    "@fontsource/do-hyeon": "^5.3.1",
+    "@fontsource/gasoek-one": "^5.3.1",
+    "@fontsource/gowun-batang": "^5.3.1",
+    "@fontsource/gowun-dodum": "^5.3.1",
+    "@fontsource/jua": "^5.3.1",
+    "@fontsource/nanum-myeongjo": "^5.3.1",
+    "@fontsource/nanum-pen-script": "^5.3.1",
+    "@fontsource/noto-sans-kr": "^5.3.2",
+    "@fontsource/song-myung": "^5.3.2",
+    "galmuri": "^2.40.3",
+    "idb-keyval": "^6.3.0",
+    "jszip": "^3.10.2",
+    "konva": "^9.3.22",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-konva": "^18.2.16",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.9"
+  }
+}

@@ -1,0 +1,89 @@
+{
+ "name": "표지 B 뉴스형",
+ "desc": "#장르 라벨 + 2줄 제목 + 키워드 강조",
+ "bg": {
+  "color": "#202020",
+  "dots": {
+   "color": "rgba(0,0,0,0.30)",
+   "size": 8,
+   "radius": 1.6
+  },
+  "gradient": {
+   "height": 900,
+   "opacity": 0.9
+  }
+ },
+ "elements": [
+  {
+   "type": "photo",
+   "x": 0,
+   "y": 0,
+   "w": 1080,
+   "h": 1350,
+   "background": true,
+   "filter": "gray",
+   "placeholder": "풀블리드 스틸",
+   "border": null
+  },
+  {
+   "type": "text",
+   "x": 72,
+   "y": 850,
+   "w": 0,
+   "text": "#[장르]",
+   "font": "Noto Sans KR",
+   "fontSize": 34,
+   "fontWeight": 700,
+   "color": "#FFFFFF",
+   "accent": "#1E3FD8",
+   "align": "left",
+   "lineHeight": 1.25,
+   "letterSpacing": 0,
+   "box": {
+    "fill": "#1E3FD8",
+    "stroke": "#111111",
+    "strokeWidth": 3,
+    "padX": 24,
+    "padY": 10,
+    "radius": 0,
+    "shadow": {
+     "dx": 8,
+     "dy": 8,
+     "color": "#FFFFFF"
+    }
+   }
+  },
+  {
+   "type": "text",
+   "x": 72,
+   "y": 950,
+   "w": 936,
+   "text": "요즘 다들 난리 난\n*<[작품명]>* 정주행 후기",
+   "font": "Noto Sans KR",
+   "fontSize": 72,
+   "fontWeight": 900,
+   "color": "#FFFFFF",
+   "accent": "#9DB5FF",
+   "align": "left",
+   "lineHeight": 1.28,
+   "letterSpacing": 0,
+   "box": null
+  },
+  {
+   "type": "sticker",
+   "src": "soblue:face-06",
+   "x": 870,
+   "y": 780,
+   "w": 150,
+   "outline": 5
+  },
+  {
+   "type": "logo",
+   "x": 405,
+   "y": 1258,
+   "size": 52,
+   "theme": "light"
+  }
+ ],
+ "kind": "coverB"
+}

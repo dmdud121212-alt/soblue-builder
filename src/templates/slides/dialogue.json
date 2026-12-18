@@ -1,0 +1,142 @@
+{
+ "name": "대사 장면",
+ "desc": "화자별 대사 박스 좌우 번갈아",
+ "bg": {
+  "color": "#2a2a2a",
+  "dots": {
+   "color": "rgba(0,0,0,0.30)",
+   "size": 8,
+   "radius": 1.6
+  },
+  "gradient": null
+ },
+ "elements": [
+  {
+   "type": "photo",
+   "x": 0,
+   "y": 0,
+   "w": 1080,
+   "h": 1350,
+   "background": true,
+   "filter": "gray",
+   "placeholder": "대사 장면 스틸",
+   "border": null
+  },
+  {
+   "type": "text",
+   "x": 72,
+   "y": 80,
+   "w": 936,
+   "text": "『[작품명]』\n^[인물 A] *X* [인물 B]",
+   "font": "Gowun Batang",
+   "fontSize": 50,
+   "fontWeight": 700,
+   "color": "#111111",
+   "accent": "#1E3FD8",
+   "align": "center",
+   "lineHeight": 1.35,
+   "letterSpacing": 0,
+   "box": {
+    "fill": "#FFFFFF",
+    "stroke": "#111111",
+    "strokeWidth": 3,
+    "padX": 30,
+    "padY": 20,
+    "radius": 0,
+    "shadow": {
+     "dx": 10,
+     "dy": 10,
+     "color": "#1E3FD8"
+    }
+   }
+  },
+  {
+   "type": "dialogue",
+   "x": 72,
+   "y": 340,
+   "w": 936,
+   "boxOpacity": 0.88,
+   "fs": 1,
+   "alternate": true,
+   "speakers": [
+    {
+     "id": "a",
+     "name": "[인물 A]",
+     "color": "#1E3FD8"
+    },
+    {
+     "id": "b",
+     "name": "[인물 B]",
+     "color": "#555555"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "a",
+     "text": "우산 하나밖에 없는데."
+    },
+    {
+     "speaker": "b",
+     "text": "그럼 같이 쓰면 되잖아."
+    },
+    {
+     "speaker": "a",
+     "text": "…진짜 그래도 돼?"
+    },
+    {
+     "speaker": "b",
+     "text": "응. 오늘은."
+    }
+   ]
+  },
+  {
+   "type": "sticker",
+   "src": "soblue:face-09",
+   "x": 860,
+   "y": 1060,
+   "w": 150,
+   "outline": 5
+  },
+  {
+   "type": "logo",
+   "x": 405,
+   "y": 1258,
+   "size": 52,
+   "theme": "light"
+  },
+  {
+   "type": "text",
+   "x": 684,
+   "y": 1290,
+   "w": 360,
+   "text": "© [제작사 / 플랫폼]",
+   "font": "Noto Sans KR",
+   "fontSize": 20,
+   "fontWeight": 400,
+   "color": "#DDDDDD",
+   "accent": "#1E3FD8",
+   "align": "right",
+   "lineHeight": 1.3,
+   "letterSpacing": 0,
+   "box": null
+  },
+  {
+   "type": "text",
+   "x": 888,
+   "y": 36,
+   "w": 150,
+   "text": "{{page}} / {{total}}",
+   "font": "Black Han Sans",
+   "fontSize": 22,
+   "fontWeight": 400,
+   "color": "#FFFFFF",
+   "accent": "#1E3FD8",
+   "align": "right",
+   "lineHeight": 1.3,
+   "letterSpacing": 2,
+   "box": null,
+   "opacity": 0.75
+  }
+ ],
+ "kind": "dialogue"
+}
