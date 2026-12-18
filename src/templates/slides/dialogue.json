@@ -106,22 +106,6 @@
   },
   {
    "type": "text",
-   "x": 684,
-   "y": 1290,
-   "w": 360,
-   "text": "© [제작사 / 플랫폼]",
-   "font": "Noto Sans KR",
-   "fontSize": 20,
-   "fontWeight": 400,
-   "color": "#DDDDDD",
-   "accent": "#1E3FD8",
-   "align": "right",
-   "lineHeight": 1.3,
-   "letterSpacing": 0,
-   "box": null
-  },
-  {
-   "type": "text",
    "x": 888,
    "y": 36,
    "w": 150,

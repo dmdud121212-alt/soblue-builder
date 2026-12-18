@@ -148,22 +148,6 @@
    "y": 1264,
    "size": 50,
    "theme": "dark"
-  },
-  {
-   "type": "text",
-   "x": 684,
-   "y": 1288,
-   "w": 360,
-   "text": "© [제작사 / 플랫폼]",
-   "font": "Noto Sans KR",
-   "fontSize": 20,
-   "fontWeight": 400,
-   "color": "#555555",
-   "accent": "#1E3FD8",
-   "align": "right",
-   "lineHeight": 1.3,
-   "letterSpacing": 0,
-   "box": null
   }
  ],
  "kind": "rating"

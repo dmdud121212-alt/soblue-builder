@@ -90,19 +90,19 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .logo-face { border-radius: 50%; border: 2px solid var(--blue-deep); background: #fff; object-fit: cover; object-position: 50% 62%; }
 .m-preview { flex: none; display: flex; justify-content: center; padding: 14px 0 10px; }
 .frame { position: relative; border: 2px solid var(--ink); overflow: hidden; background: #222; box-shadow: 5px 5px 0 var(--blue); }
-.m-strip-wrap { flex: none; display: flex; align-items: flex-start; }
-.m-strip { flex: 1 1 auto; min-width: 0; display: flex; gap: 8px; padding: 0 10px 12px 16px; overflow-x: auto; }
-.m-strip-acts { flex: none; display: flex; gap: 6px; padding: 0 12px 12px 8px; border-left: 2px solid #ddd; }
-.m-strip-acts .chip { width: 42px; }
+.m-strip { flex: none; display: flex; gap: 8px; padding: 0 16px 12px; overflow-x: auto; }
 .chip { flex: none; width: 46px; height: 58px; border: 2px solid var(--ink); background: #fff; font-family: 'Noto Sans KR'; font-size: 16px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .chip small { font-family: 'Noto Sans KR'; font-size: 10px; font-weight: 500; white-space: nowrap; overflow: hidden; max-width: 42px; text-overflow: ellipsis; }
 .chip.on { background: var(--blue); color: #fff; border-color: var(--blue); }
 .chip.add { border-style: dashed; border-color: #777; color: #555; font-size: 22px; background: transparent; }
 .chip, .slide-btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; position: relative; }
-.chip.act { border-color: #999; color: #333; background: #f4f4f4; }
-.chip.act small { font-size: 10px; }
-.chip.act.del { color: #c62828; border-color: #e0a0a0; background: #fff5f5; }
-.chip.act:disabled, .slide-acts .btn:disabled { opacity: 0.35; }
+.frame-wrap { position: relative; }
+.slide-fab { position: absolute; top: 0; left: 100%; margin-left: 14px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.fab { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center; padding: 0; box-shadow: 2px 2px 0 var(--ink); }
+.fab:active { transform: translate(2px, 2px); box-shadow: none; }
+.fab.del { color: #c62828; border-color: #c62828; box-shadow: 2px 2px 0 #c62828; margin-top: 8px; }
+.fab:disabled { opacity: 0.35; }
+.slide-fab small { font-size: 10px; color: #555; white-space: nowrap; }
 .chip.dragging, .slide-btn.dragging { opacity: 0.35; border-style: dashed; }
 .m-strip.is-dragging { overflow-x: hidden; }
 .chip.drop-before::before, .chip.drop-after::after { content: ''; position: absolute; top: -4px; bottom: -4px; width: 4px; background: var(--blue); }
@@ -114,9 +114,6 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .slide-btn { cursor: grab; }
 .slide-btn .grip { font-size: 12px; letter-spacing: -3px; color: #aaa; margin-left: -4px; }
 .slide-btn.on .grip { color: #cfd9fa; }
-.slide-acts { display: flex; flex-direction: column; gap: 6px; flex: none; }
-.slide-acts .btn { display: flex; align-items: center; gap: 6px; justify-content: center; }
-.slide-acts .btn.del { color: #c62828; border-color: #c62828; }
 .pc-slides .hint { font-size: 12px; color: var(--muted); flex: none; }
 .m-sheet { flex: 1 1 auto; min-height: 0; background: #fff; border-top: 2px solid var(--ink); display: flex; flex-direction: column; }
 .tabs { display: flex; border-bottom: 1px solid #ddd; padding: 0 6px; overflow-x: auto; flex: none; }
@@ -196,3 +193,5 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 /* 영상 구간 */
 .clip-box { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 2px solid var(--ink); background: var(--blue-tint, #EEF2FF); }
 .hint.warn { color: #b3261e; font-weight: 700; }
+.m-preview .frame-wrap { margin-right: 56px; }
+.m-preview .slide-fab { margin-left: 12px; }
