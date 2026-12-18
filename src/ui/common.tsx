@@ -90,7 +90,7 @@ export function BubbleGrid({ value, onPick }: { value?: string; onPick: (id: str
 }
 
 // ---------- 글자 스티커 미리보기 ----------
-const previewEnv: Env = { fields: {}, page: 1, total: 1, account: 'SOBLUE', editing: false };
+const previewEnv: Env = { fields: {}, page: 1, total: 1, account: 'SOBLU', editing: false };
 export function FxPreview({ preset, text, palette, sub = '', under = '', subColor, w = 180, h = 64 }: { preset: string; text: string; palette?: string; sub?: string; under?: string; subColor?: string; w?: number; h?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const rev = useRevision((s) => s.rev);

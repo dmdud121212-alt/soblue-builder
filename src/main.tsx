@@ -37,7 +37,7 @@ startAutosave();
   async elementDataUrl(kind: string, props: Record<string, unknown>, pad = 30) {
     const mk = (F as unknown as Record<string, (p: unknown) => El>)[kind];
     const el = mk(props);
-    const env: Env = { fields: { 작품명: '작품명' }, page: 1, total: 5, account: 'SOBLUE', editing: false };
+    const env: Env = { fields: { 작품명: '작품명' }, page: 1, total: 5, account: 'SOBLU', editing: false };
     const draw = () => {
       const m = EL_DEFS[el.type].measure(el, env);
       el.x = pad; el.y = pad; el.rotation = 0;

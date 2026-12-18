@@ -8,7 +8,7 @@ import { uid } from '../core/random';
 import type { Env } from '../canvas/render';
 import { storageIsPersistent } from '../core/kv';
 
-const env: Env = { fields: {}, page: 1, total: 5, account: 'SOBLUE', editing: true };
+const env: Env = { fields: {}, page: 1, total: 5, account: 'SOBLU', editing: true };
 
 export default function Home({ onOpen, onNav }: { onOpen: (id: string) => void; onNav: (r: string) => void }) {
   const [recent, setRecent] = useState<ProjectMeta[]>([]);
@@ -30,7 +30,7 @@ export default function Home({ onOpen, onNav }: { onOpen: (id: string) => void; 
       <div className="home-head">
         <LogoFace size={44} />
         <div style={{ flex: 1 }}>
-          <span className="name">SOBLUE</span>
+          <span className="name">SOBLU</span>
           <small>말풍선 리뷰 빌더 · 1080×1350 피드</small>
         </div>
         <button className="btn sm" onClick={() => onNav('#/assets')}>소블루 에셋</button>

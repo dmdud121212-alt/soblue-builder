@@ -107,7 +107,7 @@ export default function SlidesPanel() {
         2배 해상도로 추출 (2160×2700)
       </label>
       <div className="row wrap">
-        <button className="btn sm" onClick={() => void download(exportProjectJson(project), `${projectTitle(project)}.soblue.json`)}>프로젝트 JSON 백업</button>
+        <button className="btn sm" onClick={() => void download(exportProjectJson(project), `${projectTitle(project)}.soblu.json`)}>프로젝트 JSON 백업</button>
       </div>
       <span className="hint">작업은 이 기기(브라우저)에 자동 저장돼요. 다른 기기로 옮길 땐 JSON 백업 → 홈에서 불러오기.</span>
       {adding && <AddSlideModal onClose={() => setAdding(false)} />}

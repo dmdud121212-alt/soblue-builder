@@ -55,7 +55,7 @@ export function startAutosave() {
 }
 
 export function exportProjectJson(p: Project) {
-  return new Blob([JSON.stringify({ format: 'soblue-project', version: 1, project: p }, null, 1)], { type: 'application/json' });
+  return new Blob([JSON.stringify({ format: 'soblu-project', version: 1, project: p }, null, 1)], { type: 'application/json' });
 }
 
 export async function importProjectJson(file: File): Promise<Project> {
@@ -69,9 +69,14 @@ export async function importProjectJson(file: File): Promise<Project> {
 export interface Settings {
   account: string;
 }
-export const useSettings = create<Settings & { loaded: boolean }>(() => ({ account: 'SOBLUE', loaded: false }));
+export const useSettings = create<Settings & { loaded: boolean }>(() => ({ account: 'SOBLU', loaded: false }));
 export async function loadSettings() {
   const s = (await get('settings')) as Settings | undefined;
+  // 예전 기본값(영문 표기 변경 전)이 저장돼 있으면 새 표기로
+  if (s && /^soblue$/i.test(s.account?.trim() ?? '')) {
+    s.account = 'SOBLU';
+    void set('settings', { account: s.account });
+  }
   useSettings.setState({ ...(s ?? {}), loaded: true });
 }
 export async function saveSettings(patch: Partial<Settings>) {

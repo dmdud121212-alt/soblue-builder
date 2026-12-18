@@ -8,11 +8,11 @@ export default function AssetsPage({ onBack }: { onBack: () => void }) {
         <button className="btn sm" onClick={onBack}>← 홈</button>
         <div style={{ flex: 1 }}>
           <span className="name" style={{ fontSize: 20 }}>소블루 에셋 확인</span>
-          <small>scripts/slice-soblue.ts 결과 · 투명 배경 · 대사 글자 없음</small>
+          <small>캐릭터 시트에서 잘라낸 스티커 · 투명 배경 · 대사 글자 없음</small>
         </div>
       </div>
       <p className="hint" style={{ margin: '16px' }}>
-        체크무늬 = 투명 영역. 흰 배경이 남았거나 지워야 할 획이 있으면 원본 PNG 를 src/assets/soblue/ 에 넣고 manifest.json 을 맞춰 주세요 (2단계 지우개 브러시로도 손볼 수 있어요).
+        체크무늬 = 투명 영역. 흰 배경이 남았거나 지워야 할 획이 있으면 요청 페이지로 알려 주세요 (2단계 지우개 브러시로도 손볼 수 있어요).
       </p>
       {(['포즈', '얼굴'] as const).map((tag) => (
         <div key={tag}>

@@ -190,7 +190,7 @@ function drawTextEl(ctx: CanvasRenderingContext2D, el: TextEl, env: Env) {
 
 // ---------------- logo ----------------
 function logoLayout(el: LogoEl, env: Env) {
-  return layoutText([{ text: env.account || 'SOBLUE' }], {
+  return layoutText([{ text: env.account || 'SOBLU' }], {
     family: FONTS.sans, size: el.size * 0.586, weight: 400, lineHeight: 1.2, letterSpacing: el.size * 0.1,
     align: 'left', color: el.theme === 'light' ? '#FFFFFF' : T.ink,
   });

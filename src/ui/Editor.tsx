@@ -409,7 +409,7 @@ function PcEditor({ onBack, onNav }: { onBack: () => void; onNav: (r: string) =>
         <div className="pc-brand">
           <LogoFace size={44} />
           <div>
-            <span className="name">SOBLUE</span>
+            <span className="name">SOBLU</span>
             <small>말풍선 리뷰 빌더</small>
           </div>
         </div>
