@@ -44,3 +44,14 @@ describe('장 순서 바꾸기 · 복제 · 삭제', () => {
     expect(st().project!.slides.length).toBe(1);
   });
 });
+
+describe('빈 장', () => {
+  it('장 추가에서 빈 장을 고르면 아무것도 없는 흰 화면', () => {
+    useProject.getState().load(newProject('basic'));
+    expect(useProject.getState().addSlide('blank')).toBe(true);
+    const s = useProject.getState().project!.slides[5];
+    expect(s.kind).toBe('blank');
+    expect(s.elements.length).toBe(0);
+    expect(s.bg.color).toBe('#FFFFFF');
+  });
+});

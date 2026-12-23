@@ -86,7 +86,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .m-editor { height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); max-width: 640px; margin: 0 auto; border-left: 1px solid #ddd; border-right: 1px solid #ddd; }
 .m-header { height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 2px solid var(--ink); background: #fff; }
 .m-title { font-weight: 700; display: flex; align-items: center; gap: 8px; font-family: 'Noto Sans KR'; font-size: 19px; min-width: 0; }
-.m-title span.t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+.m-title span.t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; min-width: 0; }
 .logo-face { display: inline-block; flex: none; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--blue-deep); background-color: #8fc3f0; background-repeat: no-repeat; background-size: 152.7% auto; background-position: 52% 53%; }
 .m-preview { flex: none; display: flex; justify-content: center; padding: 14px 0 10px; }
 .frame { position: relative; border: 2px solid var(--ink); overflow: hidden; background: #222; box-shadow: 5px 5px 0 var(--blue); }
@@ -195,3 +195,13 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .hint.warn { color: #b3261e; font-weight: 700; }
 .m-preview .frame-wrap { margin-right: 56px; }
 .m-preview .slide-fab { margin-left: 12px; }
+.kind-list button.blank { border-style: dashed; background: #fafafa; }
+.temp-save { border-style: dashed; }
+.temp-save.compact { padding: 0 9px; font-size: 13px; margin-left: 2px; white-space: nowrap; }
+.recent-item .thumb-btn { padding: 0; border: 0; background: none; flex: none; }
+.recent-item .btn { white-space: nowrap; }
+.btn.danger { background: #c62828; border-color: #c62828; color: #fff; }
+.auto-list { margin: 14px 16px 24px; }
+.auto-list summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 6px 0; }
+.auto-list .recent { margin: 8px 0 0; }
+@media (max-width: 430px) { .m-title .logo-face { display: none; } .m-title { gap: 6px; font-size: 17px; } }

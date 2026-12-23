@@ -205,6 +205,8 @@ export interface ProjectMeta {
   updatedAt: number;
   slideCount: number;
   thumb?: string;
+  /** [임시저장] 버튼으로 저장한 시각 — 있으면 홈 '임시저장한 작업'에 보임 */
+  draftAt?: number;
 }
 
 export const MAX_SLIDES = 15;

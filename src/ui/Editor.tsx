@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MAX_SLIDES, type El } from '../core/types';
 import { useProject } from '../store/project';
-import { useSaveState } from '../store/persist';
+import { tempSave, useSaveState } from '../store/persist';
 import SlideStage from '../canvas/SlideStage';
 import { LogoFace, Toast, toast, useViewport } from './common';
 import { TABS, useUi, type Tab } from './uiState';
@@ -17,7 +17,7 @@ import { useSlideDrag, dragClass } from './slideDrag';
 import { download, projectTitle, slideFile, allFiles, notes, zipAll } from '../export/export';
 import type { Project } from '../core/types';
 
-const SHORT: Record<string, string> = { cover: '표지', coverA: '표지A', coverB: '표지B', intro: '소개', scene: '명장면', dialogue: '대사', split: '분할', rating: '평점', outro: '마지막' };
+const SHORT: Record<string, string> = { cover: '표지', coverA: '표지A', coverB: '표지B', intro: '소개', scene: '명장면', dialogue: '대사', split: '분할', rating: '평점', outro: '마지막', blank: '빈 장' };
 
 function tabFor(el: El): Tab {
   switch (el.type) {
@@ -204,6 +204,32 @@ function Ready() {
   );
 }
 
+/** 임시저장: 지금 상태를 저장하고 홈 아래 '임시저장한 작업'에서 다시 열 수 있게 */
+function TempSave({ compact = false }: { compact?: boolean }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      className={`btn temp-save${compact ? ' compact' : ''}`}
+      disabled={busy}
+      onClick={async () => {
+        const p = useProject.getState().project;
+        if (!p) return;
+        setBusy(true);
+        try {
+          const at = await tempSave(p);
+          toast(`임시저장했어요 (${new Date(at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}) · 처음 화면 아래에서 다시 열 수 있어요`);
+        } catch {
+          toast('임시저장에 실패했어요. 다시 눌러 주세요');
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {busy ? '저장 중…' : '임시저장'}
+    </button>
+  );
+}
+
 function UndoRedo() {
   const canUndo = useProject((s) => s.past.length > 0);
   const canRedo = useProject((s) => s.future.length > 0);
@@ -361,7 +387,8 @@ function MobileEditor({ onBack }: { onBack: () => void }) {
         </div>
         <div className="row" style={{ gap: 0 }}>
           <UndoRedo />
-          <button className="btn primary" style={{ padding: '0 14px', marginLeft: 4 }} onClick={ex.current} disabled={!!ex.busy}>
+          <TempSave compact />
+          <button className="btn primary" style={{ padding: '0 12px', marginLeft: 4 }} onClick={ex.current} disabled={!!ex.busy}>
             저장
           </button>
         </div>
@@ -435,6 +462,7 @@ function PcEditor({ onBack, onNav }: { onBack: () => void; onNav: (r: string) =>
           </span>
           <div className="row" style={{ gap: 8 }}>
             <UndoRedo />
+            <TempSave />
             <button className="btn" onClick={ex.current} disabled={!!ex.busy}>이 장 저장</button>
             <button className="btn primary" onClick={ex.zip} disabled={!!ex.busy}>전체 ZIP</button>
           </div>

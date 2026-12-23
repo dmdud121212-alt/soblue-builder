@@ -22,15 +22,18 @@ function texts(el: El): string[] {
 
 export function AddSlideModal({ onClose, at }: { onClose: () => void; at?: number }) {
   const env = useEnv();
-  const previews = useMemo(() => SLIDE_TEMPLATES.map((t) => makeSlide(t.kind)), []);
+  // 맨 앞에 아무것도 없는 빈 장
+  const kinds = useMemo(() => [{ kind: 'blank', name: '빈 장', desc: '아무것도 없는 흰 화면에서 직접 꾸미기' }, ...SLIDE_TEMPLATES], []);
+  const previews = useMemo(() => kinds.map((t) => makeSlide(t.kind)), [kinds]);
   return (
     <div className="modal-bg" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="장 추가">
         <div className="section-title">장 추가 <small>최대 {MAX_SLIDES}장</small></div>
         <div className="kind-list">
-          {SLIDE_TEMPLATES.map((t, i) => (
+          {kinds.map((t, i) => (
             <button
               key={t.kind}
+              className={t.kind === 'blank' ? 'blank' : undefined}
               onClick={() => {
                 if (!useProject.getState().addSlide(t.kind, at)) toast(`최대 ${MAX_SLIDES}장까지 만들 수 있어요`);
                 onClose();

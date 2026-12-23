@@ -31,6 +31,7 @@ export function getSlideTemplate(kind: string) {
 }
 
 export function makeSlide(kind: string): Slide {
+  if (kind === 'blank') return blankSlide();
   const t = getSlideTemplate(kind);
   return {
     id: uid('s'),
@@ -42,5 +43,5 @@ export function makeSlide(kind: string): Slide {
 }
 
 export function blankSlide(): Slide {
-  return { id: uid('s'), kind: 'blank', name: '빈 장', bg: { color: '#F5F4EF', dots: null, gradient: null }, elements: [] };
+  return { id: uid('s'), kind: 'blank', name: '빈 장', bg: { color: '#FFFFFF', dots: null, gradient: null }, elements: [] };
 }

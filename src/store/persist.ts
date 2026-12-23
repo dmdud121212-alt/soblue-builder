@@ -14,11 +14,18 @@ export async function loadProject(id: string): Promise<Project | undefined> {
   return (await get(`project:${id}`)) as Project | undefined;
 }
 
-export async function saveProject(p: Project, thumb?: string) {
+// 저장은 한 번에 하나씩 (자동 저장과 임시저장이 겹쳐도 목록이 꼬이지 않게)
+let queue: Promise<unknown> = Promise.resolve();
+export function saveProject(p: Project, thumb?: string, draftAt?: number) {
+  const run = queue.then(() => doSave(p, thumb, draftAt));
+  queue = run.catch(() => {});
+  return run;
+}
+async function doSave(p: Project, thumb?: string, draftAt?: number) {
   await set(`project:${p.id}`, p);
   const list = await listProjects();
   const old = list.find((m) => m.id === p.id);
-  const meta: ProjectMeta = { id: p.id, title: p.title, updatedAt: p.updatedAt, slideCount: p.slides.length, thumb: thumb ?? old?.thumb };
+  const meta: ProjectMeta = { id: p.id, title: p.title, updatedAt: p.updatedAt, slideCount: p.slides.length, thumb: thumb ?? old?.thumb, draftAt: draftAt ?? old?.draftAt };
   await set('projects:index', [meta, ...list.filter((m) => m.id !== p.id)].slice(0, 50));
 }
 
@@ -52,6 +59,25 @@ export function startAutosave() {
       useSaveState.setState({ saving: false, savedAt: Date.now() });
     }, 800);
   });
+}
+
+/** [임시저장] 버튼: 지금 상태를 바로 저장하고 홈 '임시저장한 작업'에 올린다 */
+export async function tempSave(p: Project) {
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
+  useSaveState.setState({ saving: true });
+  let thumb: string | undefined;
+  try {
+    thumb = thumbMaker ? await thumbMaker(p) : undefined;
+  } catch {
+    thumb = undefined;
+  }
+  const at = Date.now();
+  await saveProject(p, thumb, at);
+  useSaveState.setState({ saving: false, savedAt: at });
+  return at;
 }
 
 export function exportProjectJson(p: Project) {
