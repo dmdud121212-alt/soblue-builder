@@ -22,7 +22,8 @@ export function Toast() {
 }
 
 // ---------- 슬라이드 썸네일 (캔버스) ----------
-export function SlideThumb({ slide, env, width, height = (width * 1350) / 1080 }: { slide: Slide; env: Env; width: number; height?: number }) {
+export function SlideThumb({ slide, env, width, canvasH = 1350 }: { slide: Slide; env: Env; width: number; canvasH?: number }) {
+  const height = (width * canvasH) / 1080;
   const ref = useRef<HTMLCanvasElement>(null);
   const rev = useRevision((s) => s.rev);
   useEffect(() => {
@@ -37,8 +38,8 @@ export function SlideThumb({ slide, env, width, height = (width * 1350) / 1080 }
     const ctx = c.getContext('2d')!;
     const s = (width / 1080) * dpr;
     ctx.setTransform(s, 0, 0, s, 0, 0);
-    renderSlide(ctx, slide, { ...env, still: true }, 1080, 1350);
-  }, [slide, env, width, height, rev]);
+    renderSlide(ctx, slide, { ...env, still: true }, 1080, canvasH);
+  }, [slide, env, width, height, canvasH, rev]);
   return <canvas ref={ref} style={{ width, height }} aria-label={`${slide.name} 미리보기`} />;
 }
 

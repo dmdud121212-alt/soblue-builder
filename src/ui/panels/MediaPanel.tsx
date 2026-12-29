@@ -181,7 +181,7 @@ export default function MediaPanel() {
       </label>
       {bg.gradient && (
         <>
-          <Range label="높이" value={bg.gradient.height} min={200} max={1350} step={10} onChange={(v) => st.setBg({ gradient: { ...bg.gradient!, height: v } })} />
+          <Range label="높이" value={bg.gradient.height} min={200} max={useProject.getState().project?.height ?? 1350} step={10} onChange={(v) => st.setBg({ gradient: { ...bg.gradient!, height: v } })} />
           <Range label="진하기" value={bg.gradient.opacity} min={0.1} max={1} step={0.01} onChange={(v) => st.setBg({ gradient: { ...bg.gradient!, opacity: v } })} />
         </>
       )}

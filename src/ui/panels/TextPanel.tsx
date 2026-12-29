@@ -1,3 +1,4 @@
+import { safeBottom } from '../../templates';
 import type { TextEl, TextFxEl, RatingEl, DialogueEl, LogoEl, BoxStyle } from '../../core/types';
 import { TEXTFX, getFx } from '../../textfx';
 import { makeDialogue, makeLogo, makeRating, makeText, makeTextFx } from '../../canvas/factory';
@@ -219,6 +220,7 @@ function DialogueProps({ el }: { el: DialogueEl }) {
 }
 
 function LogoProps({ el }: { el: LogoEl }) {
+  const bottom = safeBottom(useProject((s) => s.project?.height ?? 1350));
   const up = useUp(el);
   const account = useSettings((s) => s.account);
   return (
@@ -230,8 +232,8 @@ function LogoProps({ el }: { el: LogoEl }) {
       <Seg value={el.theme} options={[['light', '흰 글자'], ['dark', '검정 글자']]} onChange={(v) => up({ theme: v })} />
       <Range label="크기" value={el.size} min={24} max={140} onChange={(v) => up({ size: v }, 'size')} />
       <div className="row wrap">
-        <button className="btn xs" onClick={() => up({ x: Math.round((1080 - el.size * 4.6) / 2), y: 1350 - 48 - el.size })}>하단 중앙</button>
-        <button className="btn xs" onClick={() => up({ x: Math.round(1080 - 40 - el.size * 4.6), y: 1350 - 40 - el.size })}>우하단</button>
+        <button className="btn xs" onClick={() => up({ x: Math.round((1080 - el.size * 4.6) / 2), y: bottom - 48 - el.size })}>하단 중앙</button>
+        <button className="btn xs" onClick={() => up({ x: Math.round(1080 - 40 - el.size * 4.6), y: bottom - 40 - el.size })}>우하단</button>
       </div>
     </>
   );

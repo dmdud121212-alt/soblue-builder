@@ -25,7 +25,7 @@ async function doSave(p: Project, thumb?: string, draftAt?: number) {
   await set(`project:${p.id}`, p);
   const list = await listProjects();
   const old = list.find((m) => m.id === p.id);
-  const meta: ProjectMeta = { id: p.id, title: p.title, updatedAt: p.updatedAt, slideCount: p.slides.length, thumb: thumb ?? old?.thumb, draftAt: draftAt ?? old?.draftAt };
+  const meta: ProjectMeta = { id: p.id, title: p.title, updatedAt: p.updatedAt, slideCount: p.slides.length, height: p.height, thumb: thumb ?? old?.thumb, draftAt: draftAt ?? old?.draftAt };
   await set('projects:index', [meta, ...list.filter((m) => m.id !== p.id)].slice(0, 50));
 }
 

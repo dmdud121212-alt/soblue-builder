@@ -31,7 +31,9 @@ export function useUp<E extends El>(el: E) {
 export function centerOf(el: El, env: Env): { x: number; y: number } {
   const m = EL_DEFS[el.type].measure(el, env);
   const j = () => (Math.random() - 0.5) * 80;
-  return { x: Math.round((1080 - m.w) / 2 + j()), y: Math.round((1350 - m.h) / 2 + j()) };
+  const p = useProject.getState().project;
+  const W = p?.width ?? 1080, H = p?.height ?? 1350;
+  return { x: Math.round((W - m.w) / 2 + j()), y: Math.round((H - m.h) / 2 + j()) };
 }
 
 export function FontSelect({ value, onChange, id }: { value: string; onChange: (f: string) => void; id: string }) {

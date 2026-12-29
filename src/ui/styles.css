@@ -205,3 +205,19 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .auto-list summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 6px 0; }
 .auto-list .recent { margin: 8px 0 0; }
 @media (max-width: 430px) { .m-title .logo-face { display: none; } .m-title { gap: 6px; font-size: 17px; } }
+.reels-guide { position: absolute; inset: 0; pointer-events: none; }
+.reels-guide .g { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(135deg, rgba(30,63,216,0.10) 0 6px, transparent 6px 12px); }
+.reels-guide .g.top { top: 0; border-bottom: 1.5px dashed rgba(30,63,216,0.75); }
+.reels-guide .g.bottom { bottom: 0; border-top: 1.5px dashed rgba(30,63,216,0.75); }
+.reels-guide .g.side { left: auto; right: 0; border-left: 1.5px dashed rgba(30,63,216,0.6); }
+.reels-guide .g span { position: absolute; left: 6px; font-size: 10px; color: #fff; background: rgba(30,63,216,0.85); padding: 1px 5px; white-space: nowrap; }
+.reels-guide .g.top span { bottom: 3px; }
+.reels-guide .g.bottom span { top: 3px; }
+.format-pick { display: flex; gap: 10px; margin: 0 16px 14px; }
+.format-pick button { flex: 1 1 0; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 2px solid var(--ink); background: #fff; text-align: left; }
+.format-pick button.on { background: var(--blue); color: #fff; border-color: var(--blue); box-shadow: 3px 3px 0 var(--ink); }
+.format-pick b { display: block; font-size: 15px; }
+.format-pick small { font-size: 11px; opacity: 0.8; }
+.format-pick .shape { flex: none; border: 2px solid currentColor; border-radius: 2px; }
+.format-pick .shape.feed { width: 20px; height: 25px; }
+.format-pick .shape.reels { width: 16px; height: 28px; }

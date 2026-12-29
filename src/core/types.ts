@@ -207,6 +207,8 @@ export interface ProjectMeta {
   thumb?: string;
   /** [임시저장] 버튼으로 저장한 시각 — 있으면 홈 '임시저장한 작업'에 보임 */
   draftAt?: number;
+  /** 세로 크기 (1920 = 릴스) */
+  height?: number;
 }
 
 export const MAX_SLIDES = 15;

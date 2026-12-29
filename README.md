@@ -1,6 +1,6 @@
 # 소블루 말풍선 리뷰 빌더 (1단계 MVP)
 
-**바로 쓰기:** https://dmdud121212-alt.github.io/soblue-builder/  
+**피드(4:5)·릴스(9:16) 둘 다 만들 수 있어요.** **바로 쓰기:** https://dmdud121212-alt.github.io/soblue-builder/  
 `main`에 올리면 GitHub Actions가 테스트·빌드 후 GitHub Pages에 자동 배포합니다.
 
 ## 영상 · GIF

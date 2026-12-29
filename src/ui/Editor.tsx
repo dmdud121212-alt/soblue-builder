@@ -14,6 +14,7 @@ import SobluePanel from './panels/SobluePanel';
 import MyStickerPanel from './panels/MyStickerPanel';
 import SlidesPanel, { AddSlideModal } from './panels/SlidesPanel';
 import { useSlideDrag, dragClass } from './slideDrag';
+import { safeBottom } from '../templates';
 import { download, projectTitle, slideFile, allFiles, notes, zipAll } from '../export/export';
 import type { Project } from '../core/types';
 
@@ -50,6 +51,20 @@ function Preview({ width }: { width: number }) {
         onSelect={st.select}
         onChange={st.update}
       />
+      {project.height > 1600 && <ReelsGuide scale={scale} h={project.height} />}
+    </div>
+  );
+}
+
+/** 릴스: 인스타 화면에서 위(계정·탭)·아래(설명·버튼)에 가려지는 자리 표시 — 저장할 땐 안 나옴 */
+function ReelsGuide({ scale, h }: { scale: number; h: number }) {
+  const top = 220 * scale;
+  const bottom = (h - safeBottom(h)) * scale;
+  return (
+    <div className="reels-guide" aria-hidden="true">
+      <div className="g top" style={{ height: top }}><span>위쪽은 인스타 화면에 가려질 수 있어요</span></div>
+      <div className="g bottom" style={{ height: bottom }}><span>아래쪽은 설명·버튼에 가려져요</span></div>
+      <div className="g side" style={{ top: h * 0.5 * scale, bottom, width: 130 * scale }} />
     </div>
   );
 }
@@ -372,8 +387,9 @@ function MobileEditor({ onBack }: { onBack: () => void }) {
   const [adding, setAdding] = useState(false);
   const maxW = Math.min(vp.w - 116, 440);
   const maxH = Math.max(240, vp.h - 56 - 24 - 70 - 330);
-  const h = Math.min(maxW * 1.25, maxH);
-  const w = Math.round(h * 0.8);
+  const aspect = project.height / project.width;
+  const h = Math.min(maxW * aspect, maxH);
+  const w = Math.round(h / aspect);
   return (
     <div className="m-editor">
       <div className="m-header">
@@ -428,7 +444,7 @@ function PcEditor({ onBack, onNav }: { onBack: () => void; onNav: (r: string) =>
   const [adding, setAdding] = useState(false);
   const availW = vp.w - 220 - 180 - 480 - 64 - 140;
   const availH = vp.h - 64 - 56;
-  const w = Math.max(280, Math.min(availW, availH * 0.8));
+  const w = Math.max(240, Math.min(availW, (availH * project.width) / project.height));
   const slide = project.slides[slideIndex];
   return (
     <div className="pc">

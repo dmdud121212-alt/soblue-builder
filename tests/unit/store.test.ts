@@ -55,3 +55,23 @@ describe('빈 장', () => {
     expect(s.bg.color).toBe('#FFFFFF');
   });
 });
+
+describe('릴스 9:16', () => {
+  it('1080×1920 으로 만들고, 내용은 가운데로 · 끝에 붙은 사진은 끝까지', async () => {
+    const { makeSlide } = await import('../../src/templates');
+    const p = newProject('basic', 'reels');
+    expect([p.width, p.height]).toEqual([1080, 1920]);
+    const feed = makeSlide('cover');
+    const reels = makeSlide('cover', 1920);
+    const photo = reels.elements.find((e) => e.type === 'photo') as { y: number; h: number };
+    expect(photo.y).toBe(0);
+    expect(photo.h).toBe(1920);
+    const fe = feed.elements.find((e) => e.type === 'logo')!;
+    const re = reels.elements.find((e) => e.type === 'logo')!;
+    expect(re.y - fe.y).toBe(285);
+    useProject.getState().load(p);
+    useProject.getState().addSlide('scene');
+    const added = useProject.getState().project!.slides.at(-1)!;
+    expect((added.elements.find((e) => e.type === 'photo') as { h: number }).h).toBe(1920);
+  });
+});

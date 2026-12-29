@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ProjectMeta } from '../core/types';
-import { TEMPLATE_SETS, makeSlide } from '../templates';
+import { TEMPLATE_SETS, makeSlide, FORMATS, type FormatId } from '../templates';
 import { deleteProject, importProjectJson, listProjects, loadProject, saveProject } from '../store/persist';
 import { newProject, useProject } from '../store/project';
 import { LogoFace, SlideThumb, Toast, pickFile, toast } from './common';
@@ -16,7 +16,18 @@ export default function Home({ onOpen, onNav }: { onOpen: (id: string) => void; 
   useEffect(refresh, []);
   const [persist, setPersist] = useState(true);
   useEffect(() => void storageIsPersistent().then(setPersist), []);
-  const previews = useMemo(() => TEMPLATE_SETS.map((s) => s.slides.map((k) => makeSlide(k))), []);
+  // 피드(4:5) / 릴스(9:16) — 마지막 고른 것 기억
+  const [format, setFormat] = useState<FormatId>(() => (localStorage.getItem('soblu:format') === 'reels' ? 'reels' : 'feed'));
+  const pick = (f: FormatId) => {
+    setFormat(f);
+    try {
+      localStorage.setItem('soblu:format', f);
+    } catch {
+      /* 저장 안 돼도 괜찮음 */
+    }
+  };
+  const H = FORMATS[format].height;
+  const previews = useMemo(() => TEMPLATE_SETS.map((s) => s.slides.map((k) => makeSlide(k, H))), [H]);
 
   const drafts = recent.filter((m) => m.draftAt).sort((x, y) => y.draftAt! - x.draftAt!);
   const autos = recent.filter((m) => !m.draftAt);
@@ -28,7 +39,7 @@ export default function Home({ onOpen, onNav }: { onOpen: (id: string) => void; 
   };
 
   const start = async (setId: string) => {
-    const p = newProject(setId);
+    const p = newProject(setId, format);
     await saveProject(p);
     useProject.getState().load(p);
     onOpen(p.id);
@@ -40,12 +51,23 @@ export default function Home({ onOpen, onNav }: { onOpen: (id: string) => void; 
         <LogoFace size={44} />
         <div style={{ flex: 1 }}>
           <span className="name">SOBLU</span>
-          <small>말풍선 리뷰 빌더 · 1080×1350 피드</small>
+          <small>말풍선 리뷰 빌더 · 피드 · 릴스</small>
         </div>
         <button className="btn sm" onClick={() => onNav('#/assets')}>소블루 에셋</button>
       </div>
 
       <h2>템플릿으로 시작</h2>
+      <div className="format-pick" role="radiogroup" aria-label="판형">
+        {(Object.keys(FORMATS) as FormatId[]).map((f) => (
+          <button key={f} role="radio" aria-checked={format === f} className={format === f ? 'on' : ''} onClick={() => pick(f)}>
+            <i className={`shape ${f}`} aria-hidden="true" />
+            <span>
+              <b>{FORMATS[f].name} {FORMATS[f].ratio}</b>
+              <small>{FORMATS[f].width}×{FORMATS[f].height}{f === 'reels' ? ' · 세로 영상' : ' · 게시물'}</small>
+            </span>
+          </button>
+        ))}
+      </div>
       {TEMPLATE_SETS.map((s, si) => (
         <div className="set-card" key={s.id}>
           <div className="hd">
@@ -55,14 +77,14 @@ export default function Home({ onOpen, onNav }: { onOpen: (id: string) => void; 
           <div className="set-thumbs">
             {previews[si].map((sl, i) => (
               <div className="th" key={sl.id}>
-                <SlideThumb slide={sl} env={{ ...env, page: i + 1, total: s.slides.length }} width={132} />
+                <SlideThumb slide={sl} env={{ ...env, page: i + 1, total: s.slides.length }} width={format === 'reels' ? 108 : 132} canvasH={H} />
                 <span>{i + 1}. {sl.name}</span>
               </div>
             ))}
           </div>
           <div className="ft">
             <button className="btn primary big" onClick={() => start(s.id)}>
-              {s.slides.length}장으로 시작
+              {FORMATS[format].name} {s.slides.length}장으로 시작
             </button>
           </div>
         </div>
@@ -139,7 +161,7 @@ function WorkItem({ m, when, whenLabel, onOpen, onDeleted }: { m: ProjectMeta; w
       <div className="meta">
         <b>{m.title}</b>
         <small>
-          {m.slideCount}장 · {fmt(when)} {whenLabel}
+          {(m.height ?? 1350) > 1600 ? '릴스 · ' : ''}{m.slideCount}장 · {fmt(when)} {whenLabel}
         </small>
       </div>
       <button className="btn sm primary" onClick={onOpen}>

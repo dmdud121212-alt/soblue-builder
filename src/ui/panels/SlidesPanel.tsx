@@ -24,7 +24,8 @@ export function AddSlideModal({ onClose, at }: { onClose: () => void; at?: numbe
   const env = useEnv();
   // 맨 앞에 아무것도 없는 빈 장
   const kinds = useMemo(() => [{ kind: 'blank', name: '빈 장', desc: '아무것도 없는 흰 화면에서 직접 꾸미기' }, ...SLIDE_TEMPLATES], []);
-  const previews = useMemo(() => kinds.map((t) => makeSlide(t.kind)), [kinds]);
+  const H = useProject((s) => s.project?.height ?? 1350);
+  const previews = useMemo(() => kinds.map((t) => makeSlide(t.kind, H)), [kinds, H]);
   return (
     <div className="modal-bg" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="장 추가">
@@ -39,7 +40,7 @@ export function AddSlideModal({ onClose, at }: { onClose: () => void; at?: numbe
                 onClose();
               }}
             >
-              <SlideThumb slide={previews[i]} env={env} width={110} />
+              <SlideThumb slide={previews[i]} env={env} width={H > 1350 ? 88 : 110} canvasH={H} />
               <b>{t.name}</b>
               <span className="hint">{t.desc}</span>
             </button>

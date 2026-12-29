@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { El, Project, Slide, SlideBg } from '../core/types';
 import { MAX_SLIDES } from '../core/types';
-import { makeSlide, TEMPLATE_SETS } from '../templates';
+import { makeSlide, TEMPLATE_SETS, FORMATS, type FormatId } from '../templates';
 import { cloneEl } from '../canvas/factory';
 import { uid } from '../core/random';
 
@@ -40,17 +40,18 @@ interface Actions {
   redo: () => void;
 }
 
-export function newProject(setId: string): Project {
+export function newProject(setId: string, format: FormatId = 'feed'): Project {
   const set = TEMPLATE_SETS.find((s) => s.id === setId) ?? TEMPLATE_SETS[0];
+  const f = FORMATS[format];
   const now = Date.now();
   return {
     id: uid('p'),
     title: '새 리뷰',
     setId: set.id,
-    width: 1080,
-    height: 1350,
+    width: f.width,
+    height: f.height,
     fields: {},
-    slides: set.slides.map((k) => makeSlide(k)),
+    slides: set.slides.map((k) => makeSlide(k, f.height)),
     createdAt: now,
     updatedAt: now,
   };
@@ -139,7 +140,7 @@ export const useProject = create<State & Actions>((set, get) => {
       const idx = at ?? p.slides.length;
       mutate((pp) => {
         const slides = [...pp.slides];
-        slides.splice(idx, 0, makeSlide(kind));
+        slides.splice(idx, 0, makeSlide(kind, pp.height));
         return { ...pp, slides };
       });
       set({ slideIndex: idx, selectedId: null });
